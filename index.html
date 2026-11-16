@@ -368,7 +368,7 @@
                         </div>
                         <div>
                             <label class="block text-[10px] text-slate-500">左軸 (次數) 最大</label>
-                            <input type="number" id="c1_yMax" placeholder="自動" class="w-full bg-white border border-slate-300 rounded px-1.5 py-0.5 text-xs">
+                            <input type="number" id="c1_yMax" placeholder="自動 (最大值+30)" class="w-full bg-white border border-slate-300 rounded px-1.5 py-0.5 text-xs">
                         </div>
                         <div>
                             <label class="block text-[10px] text-slate-500">右軸 (%) 最小</label>
@@ -434,7 +434,7 @@
                         </div>
                         <div>
                             <label class="block text-[10px] text-slate-500">左軸 (次數) 最大</label>
-                            <input type="number" id="cW_yMax" placeholder="自動" class="w-full bg-white border border-slate-300 rounded px-1.5 py-0.5 text-xs">
+                            <input type="number" id="cW_yMax" placeholder="自動 (最大值+30)" class="w-full bg-white border border-slate-300 rounded px-1.5 py-0.5 text-xs">
                         </div>
                         <div>
                             <label class="block text-[10px] text-slate-500">右軸 (%) 最小</label>
@@ -493,7 +493,7 @@
                         </div>
                         <div>
                             <label class="block text-[10px] text-slate-500">Y軸 (筆數) 最大值</label>
-                            <input type="number" id="c3_yMax" placeholder="自動" class="w-full bg-white border border-slate-300 rounded px-1.5 py-0.5 text-xs">
+                            <input type="number" id="c3_yMax" placeholder="自動 (最大值+30)" class="w-full bg-white border border-slate-300 rounded px-1.5 py-0.5 text-xs">
                         </div>
                     </div>
                     <div class="flex justify-end space-x-2 pt-1 border-t border-slate-100">
@@ -546,7 +546,7 @@
                         </div>
                         <div>
                             <label class="block text-[10px] text-slate-500">左軸 (異常次數) 最大</label>
-                            <input type="number" id="c5_yMax" placeholder="自動" class="w-full bg-white border border-slate-300 rounded px-1.5 py-0.5 text-xs">
+                            <input type="number" id="c5_yMax" placeholder="自動 (最大值+30)" class="w-full bg-white border border-slate-300 rounded px-1.5 py-0.5 text-xs">
                         </div>
                         <div>
                             <label class="block text-[10px] text-slate-500">右軸 (%) 最小</label>
@@ -607,7 +607,7 @@
                         </div>
                         <div>
                             <label class="block text-[10px] text-slate-500">左軸 (次數) 最大</label>
-                            <input type="number" id="c2_yMax" placeholder="自動" class="w-full bg-white border border-slate-300 rounded px-1.5 py-0.5 text-xs">
+                            <input type="number" id="c2_yMax" placeholder="自動 (最大值+30)" class="w-full bg-white border border-slate-300 rounded px-1.5 py-0.5 text-xs">
                         </div>
                         <div>
                             <label class="block text-[10px] text-slate-500">右軸 (%) 最小</label>
@@ -776,7 +776,7 @@
                             </div>
                             <div>
                                 <label class="block text-[10px] text-slate-500">左軸/Y軸 最大</label>
-                                <input type="number" id="modal_yMax" placeholder="自動" class="w-full bg-white border border-slate-300 rounded px-1.5 py-0.5 text-xs">
+                                <input type="number" id="modal_yMax" placeholder="自動 (最大值+30)" class="w-full bg-white border border-slate-300 rounded px-1.5 py-0.5 text-xs">
                             </div>
                             <div id="modalRightAxisInputs" class="col-span-2 grid grid-cols-2 gap-2">
                                 <div>
@@ -999,6 +999,22 @@
             { id: 'workOrder', field: 'workOrder', label: '工單' }
         ];
 
+        // Helper: Calculate Auto Max for Trend & Pareto & Count Charts (Max Count + 30)
+        function calculateAutoTrendYMax(datasets) {
+            let maxIssueVal = 0;
+            datasets.forEach(ds => {
+                // Only inspect bar datasets or count datasets assigned to left axis 'y'
+                if ((!ds.yAxisID || ds.yAxisID === 'y') && Array.isArray(ds.data)) {
+                    ds.data.forEach(v => {
+                        if (typeof v === 'number' && !isNaN(v) && v > maxIssueVal) {
+                            maxIssueVal = v;
+                        }
+                    });
+                }
+            });
+            return maxIssueVal + 30;
+        }
+
         // Global Chart Plugin: Dynamic Data Label Renderer with Click Detection Area Recording & Support Single Label Styles
         const customDataLabelsPlugin = {
             id: 'customDataLabelsPlugin',
@@ -1019,6 +1035,17 @@
                 if (!fontCfg.singleLabels) fontCfg.singleLabels = {};
                 
                 chart._labelHitBoxes = []; // Record hit boxes for interactive clicking
+
+                // Helper function for collision detection & automatic vertical staggering
+                const isSplitModelChart = (chartKey === 'chart1' || chartKey === 'chartWeekly') && 
+                    chart.data.datasets.some(ds => ds.isSplitModelPercent);
+
+                const checkOverlap = (boxA, boxB) => {
+                    return !(boxA.x + boxA.w <= boxB.x || 
+                             boxB.x + boxB.w <= boxA.x || 
+                             boxA.y + boxA.h <= boxB.y || 
+                             boxB.y + boxB.h <= boxA.y);
+                };
 
                 ctx.save();
 
@@ -1048,14 +1075,31 @@
                             ctx.fillStyle = effectiveColor;
 
                             const x = element.x;
-                            const y = element.y - 3;
+                            let y = element.y - 3;
+
+                            const textStr = String(val);
+                            const textWidth = ctx.measureText(textStr).width;
+
+                            // When in splitModel mode on Daily/Weekly trend charts, prevent bar labels from overlapping each other
+                            if (isSplitModelChart) {
+                                let candidateBox = {
+                                    x: x - textWidth / 2 - 2,
+                                    y: y - effectiveFontSize,
+                                    w: textWidth + 4,
+                                    h: effectiveFontSize + 2
+                                };
+                                let safety = 0;
+                                while (chart._labelHitBoxes.some(b => checkOverlap(candidateBox, b)) && safety < 20) {
+                                    y -= (effectiveFontSize + 3);
+                                    candidateBox.y = y - effectiveFontSize;
+                                    safety++;
+                                }
+                            }
 
                             if (y >= chartArea.top - 10) {
-                                const textStr = String(val);
                                 ctx.fillText(textStr, x, y);
                                 
                                 // Save Label Hitbox
-                                const textWidth = ctx.measureText(textStr).width;
                                 chart._labelHitBoxes.push({
                                     x: x - textWidth / 2 - 4,
                                     y: y - effectiveFontSize,
@@ -1110,10 +1154,55 @@
 
                         const text = isPercent ? `${val}%` : String(val);
                         const x = element.x;
+                        const textWidth = ctx.measureText(text).width;
 
                         let y;
                         if (dataset.isSplitModelPercent) {
-                            y = element.y - 12 - (datasetIndex % 3) * 12;
+                            // Start just above the data point and stagger up/down if colliding with bar labels or other percentage labels
+                            y = element.y - 6;
+                            const step = effectiveFontSize + 4;
+                            let candidateBox = {
+                                x: x - textWidth / 2 - 2,
+                                y: y - effectiveFontSize,
+                                w: textWidth + 4,
+                                h: effectiveFontSize + 2
+                            };
+
+                            if (chart._labelHitBoxes.some(b => checkOverlap(candidateBox, b))) {
+                                let resolved = false;
+                                for (let k = 1; k <= 15; k++) {
+                                    // Try shifting upwards first
+                                    const upY = (element.y - 6) - k * step;
+                                    const upBox = {
+                                        x: x - textWidth / 2 - 2,
+                                        y: upY - effectiveFontSize,
+                                        w: textWidth + 4,
+                                        h: effectiveFontSize + 2
+                                    };
+                                    if (upY - effectiveFontSize >= chartArea.top - 5 && !chart._labelHitBoxes.some(b => checkOverlap(upBox, b))) {
+                                        y = upY;
+                                        resolved = true;
+                                        break;
+                                    }
+
+                                    // Try shifting downwards if upward is blocked or out of top bounds
+                                    const downY = (element.y - 6) + k * step;
+                                    const downBox = {
+                                        x: x - textWidth / 2 - 2,
+                                        y: downY - effectiveFontSize,
+                                        w: textWidth + 4,
+                                        h: effectiveFontSize + 2
+                                    };
+                                    if (downY <= chartArea.bottom - 2 && !chart._labelHitBoxes.some(b => checkOverlap(downBox, b))) {
+                                        y = downY;
+                                        resolved = true;
+                                        break;
+                                    }
+                                }
+                                if (!resolved) {
+                                    y = element.y - 12 - (datasetIndex % 3) * 12;
+                                }
+                            }
                         } else if (barMeta && barMeta.data[index]) {
                             const barY = barMeta.data[index].y;
                             y = Math.min(barY - 16, element.y - 8);
@@ -1128,7 +1217,6 @@
                         ctx.fillText(text, x, y);
 
                         // Save Label Hitbox
-                        const textWidth = ctx.measureText(text).width;
                         chart._labelHitBoxes.push({
                             x: x - textWidth / 2 - 4,
                             y: y - effectiveFontSize,
@@ -2269,6 +2357,9 @@
                 ];
             }
 
+            // Feature: Auto-calculate Y-axis max as max(issueCount) + 30 when not manually overridden
+            const computedYMax = axisCfg.yMax !== undefined ? axisCfg.yMax : calculateAutoTrendYMax(datasets);
+
             chartInstances.chart1 = new Chart(ctx, {
                 type: 'bar',
                 data: {
@@ -2298,7 +2389,7 @@
                             position: 'left',
                             title: { display: true, text: '異常筆數 (次)', font: { size: 10 } },
                             min: axisCfg.yMin,
-                            max: axisCfg.yMax,
+                            max: computedYMax,
                             grid: { color: '#f1f5f9' }
                         },
                         y1: {
@@ -2448,6 +2539,9 @@
                 ];
             }
 
+            // Feature: Auto-calculate Y-axis max as max(issueCount) + 30 when not manually overridden
+            const computedYMax = axisCfg.yMax !== undefined ? axisCfg.yMax : calculateAutoTrendYMax(datasets);
+
             chartInstances.chartWeekly = new Chart(ctx, {
                 type: 'bar',
                 data: {
@@ -2477,7 +2571,7 @@
                             position: 'left',
                             title: { display: true, text: '異常筆數 (次)', font: { size: 10 } },
                             min: axisCfg.yMin,
-                            max: axisCfg.yMax,
+                            max: computedYMax,
                             grid: { color: '#f1f5f9' }
                         },
                         y1: {
@@ -2527,33 +2621,38 @@
 
             const axisCfg = getSavedAxisSettings('chart2');
 
+            const datasets = [
+                {
+                    label: '異常次數',
+                    data: counts.length > 0 ? counts : [0],
+                    backgroundColor: 'rgba(245, 158, 11, 0.75)',
+                    borderColor: '#d97706',
+                    borderWidth: 1,
+                    borderRadius: 4,
+                    yAxisID: 'y'
+                },
+                {
+                    label: '累計百分比 (%)',
+                    data: cumPercentages.length > 0 ? cumPercentages : [0],
+                    type: 'line',
+                    borderColor: '#ef4444',
+                    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                    borderWidth: 2,
+                    pointBackgroundColor: '#dc2626',
+                    tension: 0.2,
+                    yAxisID: 'y1',
+                    isPercentage: true
+                }
+            ];
+
+            // Feature: Auto-calculate Y-axis max as max(issueCount) + 30 when not manually overridden
+            const computedYMax = axisCfg.yMax !== undefined ? axisCfg.yMax : calculateAutoTrendYMax(datasets);
+
             chartInstances.chart2 = new Chart(ctx, {
                 type: 'bar',
                 data: {
                     labels: labels.length > 0 ? labels : ['無異常數據'],
-                    datasets: [
-                        {
-                            label: '異常次數',
-                            data: counts.length > 0 ? counts : [0],
-                            backgroundColor: 'rgba(245, 158, 11, 0.75)',
-                            borderColor: '#d97706',
-                            borderWidth: 1,
-                            borderRadius: 4,
-                            yAxisID: 'y'
-                        },
-                        {
-                            label: '累計百分比 (%)',
-                            data: cumPercentages.length > 0 ? cumPercentages : [0],
-                            type: 'line',
-                            borderColor: '#ef4444',
-                            backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                            borderWidth: 2,
-                            pointBackgroundColor: '#dc2626',
-                            tension: 0.2,
-                            yAxisID: 'y1',
-                            isPercentage: true
-                        }
-                    ]
+                    datasets: datasets
                 },
                 options: {
                     responsive: true,
@@ -2574,7 +2673,7 @@
                             position: 'left',
                             title: { display: true, text: '異常次數', font: { size: 10 } },
                             min: axisCfg.yMin,
-                            max: axisCfg.yMax,
+                            max: computedYMax,
                             grid: { color: '#f1f5f9' }
                         },
                         y1: {
@@ -2629,15 +2728,20 @@
 
             const axisCfg = getSavedAxisSettings('chart3');
 
+            const datasets = [
+                { label: '合格 (Pass)', data: passData, backgroundColor: RESULT_COLORS['Pass'].bg, borderRadius: 4 },
+                { label: '異常 (Issue)', data: issueData, backgroundColor: RESULT_COLORS['Issue'].bg, borderRadius: 4 },
+                { label: '待巡檢 (Pending)', data: pendingData, backgroundColor: RESULT_COLORS['Pending'].bg, borderRadius: 4 }
+            ];
+
+            // Feature: Auto-calculate Y-axis max as max(count) + 30 when not manually overridden
+            const computedYMax = axisCfg.yMax !== undefined ? axisCfg.yMax : calculateAutoTrendYMax(datasets);
+
             chartInstances.chart3 = new Chart(ctx, {
                 type: 'bar',
                 data: {
                     labels: labels,
-                    datasets: [
-                        { label: '合格 (Pass)', data: passData, backgroundColor: RESULT_COLORS['Pass'].bg, borderRadius: 4 },
-                        { label: '異常 (Issue)', data: issueData, backgroundColor: RESULT_COLORS['Issue'].bg, borderRadius: 4 },
-                        { label: '待巡檢 (Pending)', data: pendingData, backgroundColor: RESULT_COLORS['Pending'].bg, borderRadius: 4 }
-                    ]
+                    datasets: datasets
                 },
                 options: {
                     responsive: true,
@@ -2651,7 +2755,7 @@
                             stacked: false,
                             title: { display: true, text: '巡檢筆數', font: { size: 10 } },
                             min: axisCfg.yMin,
-                            max: axisCfg.yMax,
+                            max: computedYMax,
                             grid: { color: '#f1f5f9' }
                         }
                     },
@@ -2734,33 +2838,38 @@
 
             const axisCfg = getSavedAxisSettings('chart5');
 
+            const datasets = [
+                {
+                    label: '異常次數',
+                    data: counts.length > 0 ? counts : [0],
+                    backgroundColor: 'rgba(147, 51, 234, 0.75)',
+                    borderColor: '#7e22ce',
+                    borderWidth: 1,
+                    borderRadius: 4,
+                    yAxisID: 'y'
+                },
+                {
+                    label: '累計百分比 (%)',
+                    data: cumPercentages.length > 0 ? cumPercentages : [0],
+                    type: 'line',
+                    borderColor: '#ec4899',
+                    backgroundColor: 'rgba(236, 72, 153, 0.1)',
+                    borderWidth: 2,
+                    pointBackgroundColor: '#db2777',
+                    tension: 0.2,
+                    yAxisID: 'y1',
+                    isPercentage: true
+                }
+            ];
+
+            // Feature: Auto-calculate Y-axis max as max(issueCount) + 30 when not manually overridden
+            const computedYMax = axisCfg.yMax !== undefined ? axisCfg.yMax : calculateAutoTrendYMax(datasets);
+
             chartInstances.chart5 = new Chart(ctx, {
                 type: 'bar',
                 data: {
                     labels: labels.length > 0 ? labels : ['無異常數據'],
-                    datasets: [
-                        {
-                            label: '異常次數',
-                            data: counts.length > 0 ? counts : [0],
-                            backgroundColor: 'rgba(147, 51, 234, 0.75)',
-                            borderColor: '#7e22ce',
-                            borderWidth: 1,
-                            borderRadius: 4,
-                            yAxisID: 'y'
-                        },
-                        {
-                            label: '累計百分比 (%)',
-                            data: cumPercentages.length > 0 ? cumPercentages : [0],
-                            type: 'line',
-                            borderColor: '#ec4899',
-                            backgroundColor: 'rgba(236, 72, 153, 0.1)',
-                            borderWidth: 2,
-                            pointBackgroundColor: '#db2777',
-                            tension: 0.2,
-                            yAxisID: 'y1',
-                            isPercentage: true
-                        }
-                    ]
+                    datasets: datasets
                 },
                 options: {
                     responsive: true,
@@ -2781,7 +2890,7 @@
                             position: 'left',
                             title: { display: true, text: '異常次數', font: { size: 10 } },
                             min: axisCfg.yMin,
-                            max: axisCfg.yMax,
+                            max: computedYMax,
                             grid: { color: '#f1f5f9' }
                         },
                         y1: {
@@ -3060,6 +3169,9 @@
                 ];
             }
 
+            // Feature: Auto-calculate Y-axis max as max(issueCount) + 30 when not manually overridden
+            const computedYMax = axisCfg.yMax !== undefined ? axisCfg.yMax : calculateAutoTrendYMax(datasets);
+
             document.getElementById('modalChartHeading').innerHTML = `<span>【${defectContent}】每日發生趨勢圖</span>`;
 
             modalChartInstance = new Chart(ctx, {
@@ -3077,7 +3189,7 @@
                             beginAtZero: true,
                             title: { display: true, text: '異常次數 (次)', font: { size: 10 } },
                             min: axisCfg.yMin,
-                            max: axisCfg.yMax,
+                            max: computedYMax,
                             ticks: { precision: 0 },
                             grid: { color: '#f1f5f9' }
                         },
@@ -3128,33 +3240,38 @@
             document.getElementById('modalModeSelectorContainer').innerHTML = '';
             document.getElementById('modalChartHeading').innerHTML = `<span>${chartHeadingText}</span>`;
 
+            const datasets = [
+                {
+                    label: '異常次數',
+                    data: counts.length > 0 ? counts : [0],
+                    backgroundColor: 'rgba(79, 70, 229, 0.75)',
+                    borderColor: '#4338ca',
+                    borderWidth: 1,
+                    borderRadius: 4,
+                    yAxisID: 'y'
+                },
+                {
+                    label: '累計百分比 (%)',
+                    data: cumPercentages.length > 0 ? cumPercentages : [0],
+                    type: 'line',
+                    borderColor: '#f43f5e',
+                    backgroundColor: 'rgba(244, 63, 94, 0.1)',
+                    borderWidth: 2,
+                    pointBackgroundColor: '#e11d48',
+                    tension: 0.2,
+                    yAxisID: 'y1',
+                    isPercentage: true
+                }
+            ];
+
+            // Feature: Auto-calculate Y-axis max as max(issueCount) + 30 when not manually overridden
+            const computedYMax = axisCfg.yMax !== undefined ? axisCfg.yMax : calculateAutoTrendYMax(datasets);
+
             modalChartInstance = new Chart(ctx, {
                 type: 'bar',
                 data: {
                     labels: labels.length > 0 ? labels : ['當前區間無異常紀錄'],
-                    datasets: [
-                        {
-                            label: '異常次數',
-                            data: counts.length > 0 ? counts : [0],
-                            backgroundColor: 'rgba(79, 70, 229, 0.75)',
-                            borderColor: '#4338ca',
-                            borderWidth: 1,
-                            borderRadius: 4,
-                            yAxisID: 'y'
-                        },
-                        {
-                            label: '累計百分比 (%)',
-                            data: cumPercentages.length > 0 ? cumPercentages : [0],
-                            type: 'line',
-                            borderColor: '#f43f5e',
-                            backgroundColor: 'rgba(244, 63, 94, 0.1)',
-                            borderWidth: 2,
-                            pointBackgroundColor: '#e11d48',
-                            tension: 0.2,
-                            yAxisID: 'y1',
-                            isPercentage: true
-                        }
-                    ]
+                    datasets: datasets
                 },
                 options: {
                     responsive: true,
@@ -3168,7 +3285,7 @@
                             position: 'left',
                             title: { display: true, text: '異常次數', font: { size: 10 } },
                             min: axisCfg.yMin,
-                            max: axisCfg.yMax,
+                            max: computedYMax,
                             grid: { color: '#f1f5f9' }
                         },
                         y1: {
