@@ -331,7 +331,7 @@
                             <i class="fa-solid fa-chart-line text-indigo-600"></i>
                             <span>一. 巡檢異常筆數與異常率每日趨勢 (Daily Trend Analysis)</span>
                         </h2>
-                        <p class="text-xs text-slate-400">💡 點擊長條圖可開啟【當日異常內容 (G欄) 柏拉圖分析】視窗 (點擊數據標籤可調整字體與顏色)</p>
+                        <p class="text-xs text-slate-400">💡 點擊長條圖最上方【NG】區段可開啟【當日異常內容 (G欄) 柏拉圖分析】視窗 (點擊數據標籤可調整字體與顏色)</p>
                     </div>
                     <div class="flex items-center space-x-2">
                         <div class="flex items-center space-x-1 text-xs">
@@ -368,7 +368,7 @@
                         </div>
                         <div>
                             <label class="block text-[10px] text-slate-500">左軸 (次數) 最大</label>
-                            <input type="number" id="c1_yMax" placeholder="自動 (最大值+30)" class="w-full bg-white border border-slate-300 rounded px-1.5 py-0.5 text-xs">
+                            <input type="number" id="c1_yMax" placeholder="自動 (最大值+100)" class="w-full bg-white border border-slate-300 rounded px-1.5 py-0.5 text-xs">
                         </div>
                         <div>
                             <label class="block text-[10px] text-slate-500">右軸 (%) 最小</label>
@@ -385,7 +385,7 @@
                     </div>
                 </div>
 
-                <div class="relative w-full h-[280px]">
+                <div class="relative w-full h-[300px]">
                     <canvas id="trendChart"></canvas>
                 </div>
             </div>
@@ -398,7 +398,7 @@
                             <i class="fa-solid fa-chart-line text-blue-600"></i>
                             <span>二. 巡檢異常筆數與異常率週趨勢 (Weekly Trend Analysis)</span>
                         </h2>
-                        <p class="text-xs text-slate-400">💡 點擊長條圖可開啟【當週異常內容 (G欄) 柏拉圖分析】視窗 (點擊數據標籤可調整字體與顏色)</p>
+                        <p class="text-xs text-slate-400">💡 點擊長條圖最上方【NG】區段可開啟【當週異常內容 (G欄) 柏拉圖分析】視窗 (點擊數據標籤可調整字體與顏色)</p>
                     </div>
                     <div class="flex items-center space-x-2">
                         <div class="flex items-center space-x-1 text-xs">
@@ -434,7 +434,7 @@
                         </div>
                         <div>
                             <label class="block text-[10px] text-slate-500">左軸 (次數) 最大</label>
-                            <input type="number" id="cW_yMax" placeholder="自動 (最大值+30)" class="w-full bg-white border border-slate-300 rounded px-1.5 py-0.5 text-xs">
+                            <input type="number" id="cW_yMax" placeholder="自動 (最大值+100)" class="w-full bg-white border border-slate-300 rounded px-1.5 py-0.5 text-xs">
                         </div>
                         <div>
                             <label class="block text-[10px] text-slate-500">右軸 (%) 最小</label>
@@ -451,7 +451,7 @@
                     </div>
                 </div>
 
-                <div class="relative w-full h-[280px]">
+                <div class="relative w-full h-[300px]">
                     <canvas id="weeklyTrendChart"></canvas>
                 </div>
             </div>
@@ -999,21 +999,129 @@
             { id: 'workOrder', field: 'workOrder', label: '工單' }
         ];
 
-        // Helper: Calculate Auto Max for Trend & Pareto & Count Charts (Max Count + 30)
-        function calculateAutoTrendYMax(datasets) {
+        // Helper: Calculate Auto Max for Trend & Pareto & Count Charts (Max Count + offset, default +30, +100 for daily/weekly trends)
+        function calculateAutoTrendYMax(datasets, offset = 30) {
             let maxIssueVal = 0;
+            const stackTotals = {};
             datasets.forEach(ds => {
                 // Only inspect bar datasets or count datasets assigned to left axis 'y'
                 if ((!ds.yAxisID || ds.yAxisID === 'y') && Array.isArray(ds.data)) {
-                    ds.data.forEach(v => {
-                        if (typeof v === 'number' && !isNaN(v) && v > maxIssueVal) {
-                            maxIssueVal = v;
-                        }
-                    });
+                    if (ds.stack) {
+                        const sKey = ds.stack;
+                        if (!stackTotals[sKey]) stackTotals[sKey] = [];
+                        ds.data.forEach((v, idx) => {
+                            const num = (typeof v === 'number' && !isNaN(v)) ? v : 0;
+                            stackTotals[sKey][idx] = (stackTotals[sKey][idx] || 0) + num;
+                        });
+                    } else {
+                        ds.data.forEach(v => {
+                            if (typeof v === 'number' && !isNaN(v) && v > maxIssueVal) {
+                                maxIssueVal = v;
+                            }
+                        });
+                    }
                 }
             });
-            return maxIssueVal + 30;
+            Object.values(stackTotals).forEach(arr => {
+                arr.forEach(v => {
+                    if (v > maxIssueVal) maxIssueVal = v;
+                });
+            });
+            return maxIssueVal + offset;
         }
+
+        // Plugin: Render Model Sub-Axis Labels between Bars and Dates in Split-Model Mode
+        const splitModelSubAxisPlugin = {
+            id: 'splitModelSubAxisPlugin',
+            afterDatasetsDraw(chart) {
+                if (chart.canvas.id !== 'trendChart' && chart.canvas.id !== 'weeklyTrendChart') return;
+                const isSplit = chart.data.datasets.some(ds => ds.isSplitModelPercent);
+                if (!isSplit) return;
+
+                const { ctx, chartArea, scales } = chart;
+                if (!chartArea || !scales.x) return;
+
+                // Collect unique model stacks in display order using their NG bar dataset
+                const modelBars = [];
+                chart.data.datasets.forEach((ds, idx) => {
+                    if (ds.segmentType === 'NG' && ds.modelName) {
+                        const meta = chart.getDatasetMeta(idx);
+                        if (!meta.hidden) {
+                            modelBars.push({
+                                modelName: ds.modelName,
+                                modelIndex: ds.modelIndex !== undefined ? ds.modelIndex : modelBars.length,
+                                meta: meta
+                            });
+                        }
+                    }
+                });
+
+                if (modelBars.length === 0) return;
+
+                ctx.save();
+                const baselineY = chartArea.bottom;
+
+                // Draw subtle divider line for the model sub-axis band
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(chartArea.left, baselineY + 18);
+                ctx.lineTo(chartArea.right, baselineY + 18);
+                ctx.stroke();
+
+                const labelCount = chart.data.labels.length;
+                for (let i = 0; i < labelCount; i++) {
+                    // Draw vertical group separator between date/week columns
+                    if (i > 0) {
+                        const sepX = scales.x.getPixelForValue(i - 0.5);
+                        if (sepX >= chartArea.left && sepX <= chartArea.right) {
+                            ctx.strokeStyle = '#e2e8f0';
+                            ctx.lineWidth = 1;
+                            ctx.beginPath();
+                            ctx.moveTo(sepX, baselineY);
+                            ctx.lineTo(sepX, scales.x.bottom);
+                            ctx.stroke();
+                        }
+                    }
+
+                    modelBars.forEach(mb => {
+                        const elem = mb.meta.data[i];
+                        if (!elem) return;
+                        const x = elem.x;
+                        if (x < chartArea.left || x > chartArea.right) return;
+
+                        const barWidth = elem.width || 20;
+                        const color = getModelColor(mb.modelIndex);
+
+                        // Draw small color indicator dot + model name centered under each bar
+                        ctx.font = 'bold 9.5px Inter, sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+
+                        let text = mb.modelName;
+                        const maxAllowedWidth = Math.max(barWidth + 6, 24);
+                        if (ctx.measureText(text).width > maxAllowedWidth) {
+                            while (text.length > 1 && ctx.measureText(text + '..').width > maxAllowedWidth) {
+                                text = text.slice(0, -1);
+                            }
+                            text = text + '..';
+                        }
+
+                        // Color-coded pill underline for clear visual distinction matching the model's trend line
+                        const pillW = Math.min(Math.max(ctx.measureText(text).width + 6, 14), maxAllowedWidth);
+                        ctx.fillStyle = color.border;
+                        ctx.fillRect(x - pillW / 2, baselineY + 15, pillW, 2);
+
+                        ctx.fillStyle = color.border;
+                        ctx.fillText(text, x, baselineY + 8.5);
+                    });
+                }
+
+                ctx.restore();
+            }
+        };
+
+        Chart.register(splitModelSubAxisPlugin);
 
         // Global Chart Plugin: Dynamic Data Label Renderer with Click Detection Area Recording & Support Single Label Styles
         const customDataLabelsPlugin = {
@@ -1040,6 +1148,8 @@
                 const isSplitModelChart = (chartKey === 'chart1' || chartKey === 'chartWeekly') && 
                     chart.data.datasets.some(ds => ds.isSplitModelPercent);
 
+                const isDailyOrWeeklyTrendChart = (chartKey === 'chart1' || chartKey === 'chartWeekly');
+
                 const checkOverlap = (boxA, boxB) => {
                     return !(boxA.x + boxA.w <= boxB.x || 
                              boxB.x + boxB.w <= boxA.x || 
@@ -1058,30 +1168,81 @@
                     const isBar = dataset.type === 'bar' || meta.type === 'bar' || (!dataset.type && chart.config.type === 'bar' && !isLine);
 
                     if (isBar) {
+                        const isStackedBar = Boolean(dataset.stack);
+                        // For Daily/Weekly stacked trend charts:
+                        // - NotProduced (gray) and Pass (green) labels always stay centered inside their respective bar segment (never jump to top).
+                        // - NG (red) label stays at the very top of the bar (even when NG is 0).
+                        const isNgSegment = dataset.segmentType === 'NG';
+                        const isCenteredSegment = isDailyOrWeeklyTrendChart && isStackedBar && !isNgSegment;
+
+                        const isTopVisibleInStack = (idx) => {
+                            if (!isStackedBar) return true;
+                            if (isDailyOrWeeklyTrendChart) {
+                                return isNgSegment;
+                            }
+                            for (let d = chart.data.datasets.length - 1; d > datasetIndex; d--) {
+                                const otherDs = chart.data.datasets[d];
+                                const otherMeta = chart.getDatasetMeta(d);
+                                if (!otherMeta.hidden && otherDs.stack === dataset.stack && (otherDs.data[idx] || 0) > 0) {
+                                    return false;
+                                }
+                            }
+                            return true;
+                        };
+
                         meta.data.forEach((element, index) => {
                             const val = dataset.data[index];
                             if (val === undefined || val === null) return;
+
+                            const isTopSeg = isTopVisibleInStack(index);
+                            if (isCenteredSegment && val === 0) return;
 
                             const itemLabel = chart.data.labels[index] || '';
                             const singleKey = `${datasetIndex}_${index}`;
                             const singleCfg = fontCfg.singleLabels[singleKey];
 
                             const effectiveFontSize = singleCfg && singleCfg.fontSize ? singleCfg.fontSize : fontCfg.fontSize;
-                            const effectiveColor = singleCfg && singleCfg.color ? singleCfg.color : (fontCfg.customColorSet ? fontCfg.color : '#334155');
+                            const defaultBarLabelColor = isCenteredSegment ? '#ffffff' : '#334155';
+                            const effectiveColor = singleCfg && singleCfg.color ? singleCfg.color : (fontCfg.customColorSet ? fontCfg.color : defaultBarLabelColor);
 
                             ctx.font = `bold ${effectiveFontSize}px Inter, sans-serif`;
                             ctx.textAlign = 'center';
-                            ctx.textBaseline = 'bottom';
                             ctx.fillStyle = effectiveColor;
 
                             const x = element.x;
-                            let y = element.y - 3;
+                            let y;
+                            let hitBoxY;
+
+                            if (isCenteredSegment) {
+                                // Strictly center inside the gray (NotProduced) or green (Pass) bar segment; never move to the top
+                                ctx.textBaseline = 'middle';
+                                y = (element.y + element.base) / 2;
+                                hitBoxY = y - effectiveFontSize / 2;
+                            } else if (isDailyOrWeeklyTrendChart && isNgSegment) {
+                                // Red NG label always sits on top of the bar (or at the stack top when NG is 0)
+                                let topY = element.y;
+                                if (val === 0 && isStackedBar) {
+                                    chart.data.datasets.forEach((otherDs, dIdx) => {
+                                        const otherMeta = chart.getDatasetMeta(dIdx);
+                                        if (!otherMeta.hidden && otherDs.stack === dataset.stack && (otherDs.data[index] || 0) > 0 && otherMeta.data[index]) {
+                                            topY = Math.min(topY, otherMeta.data[index].y);
+                                        }
+                                    });
+                                }
+                                ctx.textBaseline = 'bottom';
+                                y = topY - 3;
+                                hitBoxY = y - effectiveFontSize;
+                            } else {
+                                ctx.textBaseline = 'bottom';
+                                y = element.y - 3;
+                                hitBoxY = y - effectiveFontSize;
+                            }
 
                             const textStr = String(val);
                             const textWidth = ctx.measureText(textStr).width;
 
-                            // When in splitModel mode on Daily/Weekly trend charts, prevent bar labels from overlapping each other
-                            if (isSplitModelChart) {
+                            // When in splitModel mode on Daily/Weekly trend charts, prevent top NG labels from overlapping each other
+                            if (isSplitModelChart && !isCenteredSegment) {
                                 let candidateBox = {
                                     x: x - textWidth / 2 - 2,
                                     y: y - effectiveFontSize,
@@ -1091,18 +1252,24 @@
                                 let safety = 0;
                                 while (chart._labelHitBoxes.some(b => checkOverlap(candidateBox, b)) && safety < 20) {
                                     y -= (effectiveFontSize + 3);
-                                    candidateBox.y = y - effectiveFontSize;
+                                    hitBoxY = y - effectiveFontSize;
+                                    candidateBox.y = hitBoxY;
                                     safety++;
                                 }
                             }
 
                             if (y >= chartArea.top - 10) {
+                                if (isCenteredSegment) {
+                                    ctx.lineWidth = 2.5;
+                                    ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)';
+                                    ctx.strokeText(textStr, x, y);
+                                }
                                 ctx.fillText(textStr, x, y);
                                 
                                 // Save Label Hitbox
                                 chart._labelHitBoxes.push({
                                     x: x - textWidth / 2 - 4,
-                                    y: y - effectiveFontSize,
+                                    y: hitBoxY,
                                     w: textWidth + 8,
                                     h: effectiveFontSize + 4,
                                     chartKey: chartKey,
@@ -2243,18 +2410,20 @@
             filteredData.forEach(r => {
                 if (!r.ipqcDate || r.ipqcDate === '未標示') return;
                 if (!datesMap[r.ipqcDate]) {
-                    datesMap[r.ipqcDate] = { total: 0, pass: 0, issue: 0, models: {} };
+                    datesMap[r.ipqcDate] = { total: 0, pass: 0, issue: 0, notProduced: 0, models: {} };
                 }
                 datesMap[r.ipqcDate].total++;
                 if (r.result === '合格') datesMap[r.ipqcDate].pass++;
                 if (r.result === '異常') datesMap[r.ipqcDate].issue++;
+                if (r.result === '未生產') datesMap[r.ipqcDate].notProduced++;
 
                 if (!datesMap[r.ipqcDate].models[r.model]) {
-                    datesMap[r.ipqcDate].models[r.model] = { total: 0, pass: 0, issue: 0 };
+                    datesMap[r.ipqcDate].models[r.model] = { total: 0, pass: 0, issue: 0, notProduced: 0 };
                 }
                 datesMap[r.ipqcDate].models[r.model].total++;
                 if (r.result === '合格') datesMap[r.ipqcDate].models[r.model].pass++;
                 if (r.result === '異常') datesMap[r.ipqcDate].models[r.model].issue++;
+                if (r.result === '未生產') datesMap[r.ipqcDate].models[r.model].notProduced++;
             });
 
             let startDate = document.getElementById('startDateFilter').value;
@@ -2276,7 +2445,7 @@
                 while (curr <= end && safetyCounter < 366) {
                     const dateStr = curr.toISOString().split('T')[0];
                     if (!datesMap[dateStr]) {
-                        datesMap[dateStr] = { total: 0, pass: 0, issue: 0, models: {} };
+                        datesMap[dateStr] = { total: 0, pass: 0, issue: 0, notProduced: 0, models: {} };
                     }
                     curr.setDate(curr.getDate() + 1);
                     safetyCounter++;
@@ -2292,6 +2461,9 @@
             if (mode === 'splitModel' && activeModels.length > 0) {
                 activeModels.forEach((m, idx) => {
                     const color = getModelColor(idx);
+                    const stackGroup = `stack_${m}`;
+                    const mNotProduced = labels.map(d => (datesMap[d].models[m] ? datesMap[d].models[m].notProduced : 0));
+                    const mPass = labels.map(d => (datesMap[d].models[m] ? datesMap[d].models[m].pass : 0));
                     const mIssues = labels.map(d => (datesMap[d].models[m] ? datesMap[d].models[m].issue : 0));
                     const mRates = labels.map(d => {
                         const mData = datesMap[d].models[m];
@@ -2300,15 +2472,47 @@
                         return insp > 0 ? parseFloat(((mData.issue / insp) * 100).toFixed(1)) : 0;
                     });
 
+                    // Bottom segment: Not Produced (Gray)
                     datasets.push({
-                        label: `${m} - 異常筆數`,
+                        label: `${m} - 未生產次數`,
+                        data: mNotProduced,
+                        backgroundColor: 'rgba(100, 116, 139, 0.75)',
+                        borderColor: '#475569',
+                        borderWidth: 1,
+                        yAxisID: 'y',
+                        stack: stackGroup,
+                        segmentType: 'NotProduced',
+                        modelName: m,
+                        modelIndex: idx
+                    });
+
+                    // Middle segment: Pass (Green)
+                    datasets.push({
+                        label: `${m} - Pass次數`,
+                        data: mPass,
+                        backgroundColor: 'rgba(16, 185, 129, 0.75)',
+                        borderColor: '#059669',
+                        borderWidth: 1,
+                        yAxisID: 'y',
+                        stack: stackGroup,
+                        segmentType: 'Pass',
+                        modelName: m,
+                        modelIndex: idx
+                    });
+
+                    // Top segment: NG (Issue - Red) - Only this segment allows click drill-down
+                    datasets.push({
+                        label: `${m} - NG次數`,
                         data: mIssues,
-                        backgroundColor: color.bg,
-                        borderColor: color.border,
+                        backgroundColor: 'rgba(244, 63, 94, 0.75)',
+                        borderColor: '#e11d48',
                         borderWidth: 1,
                         borderRadius: 4,
                         yAxisID: 'y',
-                        modelName: m
+                        stack: stackGroup,
+                        segmentType: 'NG',
+                        modelName: m,
+                        modelIndex: idx
                     });
 
                     datasets.push({
@@ -2322,10 +2526,14 @@
                         tension: 0.2,
                         yAxisID: 'y1',
                         isPercentage: true,
-                        isSplitModelPercent: true
+                        isSplitModelPercent: true,
+                        modelName: m,
+                        modelIndex: idx
                     });
                 });
             } else {
+                const notProducedCounts = labels.map(d => datesMap[d].notProduced);
+                const passCounts = labels.map(d => datesMap[d].pass);
                 const issueCounts = labels.map(d => datesMap[d].issue);
                 const issueRates = labels.map(d => {
                     const insp = datesMap[d].pass + datesMap[d].issue;
@@ -2334,13 +2542,35 @@
 
                 datasets = [
                     {
-                        label: '異常筆數 (次)',
+                        label: '未生產次數',
+                        data: notProducedCounts,
+                        backgroundColor: 'rgba(100, 116, 139, 0.75)',
+                        borderColor: '#475569',
+                        borderWidth: 1,
+                        yAxisID: 'y',
+                        stack: 'totalStack',
+                        segmentType: 'NotProduced'
+                    },
+                    {
+                        label: 'Pass次數',
+                        data: passCounts,
+                        backgroundColor: 'rgba(16, 185, 129, 0.75)',
+                        borderColor: '#059669',
+                        borderWidth: 1,
+                        yAxisID: 'y',
+                        stack: 'totalStack',
+                        segmentType: 'Pass'
+                    },
+                    {
+                        label: 'NG次數',
                         data: issueCounts,
                         backgroundColor: 'rgba(244, 63, 94, 0.75)',
                         borderColor: '#e11d48',
                         borderWidth: 1,
                         borderRadius: 4,
-                        yAxisID: 'y'
+                        yAxisID: 'y',
+                        stack: 'totalStack',
+                        segmentType: 'NG'
                     },
                     {
                         label: '異常率 (%)',
@@ -2357,8 +2587,9 @@
                 ];
             }
 
-            // Feature: Auto-calculate Y-axis max as max(issueCount) + 30 when not manually overridden
-            const computedYMax = axisCfg.yMax !== undefined ? axisCfg.yMax : calculateAutoTrendYMax(datasets);
+            // Feature: Auto-calculate Y-axis max as max(stackedTotal) + 100 when not manually overridden
+            const computedYMax = axisCfg.yMax !== undefined ? axisCfg.yMax : calculateAutoTrendYMax(datasets, 100);
+            const isSplitMode = mode === 'splitModel' && activeModels.length > 0;
 
             chartInstances.chart1 = new Chart(ctx, {
                 type: 'bar',
@@ -2374,12 +2605,16 @@
                         if (activeElements.length > 0) {
                             const index = activeElements[0].index;
                             const datasetIndex = activeElements[0].datasetIndex;
-                            const clickedDate = labels[index];
-                            if (mode === 'splitModel') {
-                                const targetModel = datasets[datasetIndex].modelName || null;
-                                openDailyDefectParetoModal(clickedDate, targetModel);
-                            } else {
-                                openDailyDefectParetoModal(clickedDate);
+                            const clickedDataset = datasets[datasetIndex];
+                            // Only trigger drill-down when clicking the NG (Issue) segment
+                            if (clickedDataset && clickedDataset.segmentType === 'NG') {
+                                const clickedDate = labels[index];
+                                if (mode === 'splitModel') {
+                                    const targetModel = clickedDataset.modelName || null;
+                                    openDailyDefectParetoModal(clickedDate, targetModel);
+                                } else {
+                                    openDailyDefectParetoModal(clickedDate);
+                                }
                             }
                         }
                     },
@@ -2387,7 +2622,8 @@
                         y: {
                             type: 'linear',
                             position: 'left',
-                            title: { display: true, text: '異常筆數 (次)', font: { size: 10 } },
+                            stacked: true,
+                            title: { display: true, text: '巡檢筆數 (次)', font: { size: 10 } },
                             min: axisCfg.yMin,
                             max: computedYMax,
                             grid: { color: '#f1f5f9' }
@@ -2401,14 +2637,24 @@
                             grid: { drawOnChartArea: false }
                         },
                         x: {
-                            ticks: { font: { size: 10 } }
+                            stacked: true,
+                            ticks: {
+                                font: { size: 10, weight: isSplitMode ? '600' : 'normal' },
+                                padding: isSplitMode ? 20 : 3
+                            }
                         }
                     },
                     plugins: {
                         legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } },
                         tooltip: {
                             callbacks: {
-                                footer: () => '💡 點擊柱狀圖開啟當日柏拉圖 | 點擊數字標籤調整字體與顏色'
+                                footer: (items) => {
+                                    const ds = items[0]?.dataset;
+                                    if (ds && ds.segmentType === 'NG') {
+                                        return '💡 點擊 NG 區段開啟當日柏拉圖 | 點擊數字標籤調整字體與顏色';
+                                    }
+                                    return '💡 點擊數字標籤調整字體與顏色';
+                                }
                             }
                         }
                     }
@@ -2427,18 +2673,20 @@
                 if (!r.ipqcDate || r.ipqcDate === '未標示') return;
                 const weekStr = getISOWeekStr(new Date(r.ipqcDate));
                 if (!weeksMap[weekStr]) {
-                    weeksMap[weekStr] = { total: 0, pass: 0, issue: 0, models: {} };
+                    weeksMap[weekStr] = { total: 0, pass: 0, issue: 0, notProduced: 0, models: {} };
                 }
                 weeksMap[weekStr].total++;
                 if (r.result === '合格') weeksMap[weekStr].pass++;
                 if (r.result === '異常') weeksMap[weekStr].issue++;
+                if (r.result === '未生產') weeksMap[weekStr].notProduced++;
 
                 if (!weeksMap[weekStr].models[r.model]) {
-                    weeksMap[weekStr].models[r.model] = { total: 0, pass: 0, issue: 0 };
+                    weeksMap[weekStr].models[r.model] = { total: 0, pass: 0, issue: 0, notProduced: 0 };
                 }
                 weeksMap[weekStr].models[r.model].total++;
                 if (r.result === '合格') weeksMap[weekStr].models[r.model].pass++;
                 if (r.result === '異常') weeksMap[weekStr].models[r.model].issue++;
+                if (r.result === '未生產') weeksMap[weekStr].models[r.model].notProduced++;
             });
 
             let startWeek = document.getElementById('startWeekFilter').value;
@@ -2457,7 +2705,7 @@
                     while (currDate <= endDate && safetyCounter < 53) {
                         const wStr = getISOWeekStr(currDate);
                         if (!weeksMap[wStr]) {
-                            weeksMap[wStr] = { total: 0, pass: 0, issue: 0, models: {} };
+                            weeksMap[wStr] = { total: 0, pass: 0, issue: 0, notProduced: 0, models: {} };
                         }
                         currDate.setDate(currDate.getDate() + 7);
                         safetyCounter++;
@@ -2474,6 +2722,9 @@
             if (mode === 'splitModel' && activeModels.length > 0) {
                 activeModels.forEach((m, idx) => {
                     const color = getModelColor(idx);
+                    const stackGroup = `stack_${m}`;
+                    const mNotProduced = labels.map(w => (weeksMap[w].models[m] ? weeksMap[w].models[m].notProduced : 0));
+                    const mPass = labels.map(w => (weeksMap[w].models[m] ? weeksMap[w].models[m].pass : 0));
                     const mIssues = labels.map(w => (weeksMap[w].models[m] ? weeksMap[w].models[m].issue : 0));
                     const mRates = labels.map(w => {
                         const mData = weeksMap[w].models[m];
@@ -2482,15 +2733,47 @@
                         return insp > 0 ? parseFloat(((mData.issue / insp) * 100).toFixed(1)) : 0;
                     });
 
+                    // Bottom segment: Not Produced (Gray)
                     datasets.push({
-                        label: `${m} - 異常筆數`,
+                        label: `${m} - 未生產次數`,
+                        data: mNotProduced,
+                        backgroundColor: 'rgba(100, 116, 139, 0.75)',
+                        borderColor: '#475569',
+                        borderWidth: 1,
+                        yAxisID: 'y',
+                        stack: stackGroup,
+                        segmentType: 'NotProduced',
+                        modelName: m,
+                        modelIndex: idx
+                    });
+
+                    // Middle segment: Pass (Green)
+                    datasets.push({
+                        label: `${m} - Pass次數`,
+                        data: mPass,
+                        backgroundColor: 'rgba(16, 185, 129, 0.75)',
+                        borderColor: '#059669',
+                        borderWidth: 1,
+                        yAxisID: 'y',
+                        stack: stackGroup,
+                        segmentType: 'Pass',
+                        modelName: m,
+                        modelIndex: idx
+                    });
+
+                    // Top segment: NG (Issue - Red) - Only this segment allows click drill-down
+                    datasets.push({
+                        label: `${m} - NG次數`,
                         data: mIssues,
-                        backgroundColor: color.bg,
-                        borderColor: color.border,
+                        backgroundColor: 'rgba(244, 63, 94, 0.75)',
+                        borderColor: '#e11d48',
                         borderWidth: 1,
                         borderRadius: 4,
                         yAxisID: 'y',
-                        modelName: m
+                        stack: stackGroup,
+                        segmentType: 'NG',
+                        modelName: m,
+                        modelIndex: idx
                     });
 
                     datasets.push({
@@ -2504,10 +2787,14 @@
                         tension: 0.2,
                         yAxisID: 'y1',
                         isPercentage: true,
-                        isSplitModelPercent: true
+                        isSplitModelPercent: true,
+                        modelName: m,
+                        modelIndex: idx
                     });
                 });
             } else {
+                const notProducedCounts = labels.map(w => weeksMap[w].notProduced);
+                const passCounts = labels.map(w => weeksMap[w].pass);
                 const issueCounts = labels.map(w => weeksMap[w].issue);
                 const issueRates = labels.map(w => {
                     const insp = weeksMap[w].pass + weeksMap[w].issue;
@@ -2516,13 +2803,35 @@
 
                 datasets = [
                     {
-                        label: '異常筆數 (次)',
+                        label: '未生產次數',
+                        data: notProducedCounts,
+                        backgroundColor: 'rgba(100, 116, 139, 0.75)',
+                        borderColor: '#475569',
+                        borderWidth: 1,
+                        yAxisID: 'y',
+                        stack: 'totalStack',
+                        segmentType: 'NotProduced'
+                    },
+                    {
+                        label: 'Pass次數',
+                        data: passCounts,
+                        backgroundColor: 'rgba(16, 185, 129, 0.75)',
+                        borderColor: '#059669',
+                        borderWidth: 1,
+                        yAxisID: 'y',
+                        stack: 'totalStack',
+                        segmentType: 'Pass'
+                    },
+                    {
+                        label: 'NG次數',
                         data: issueCounts,
-                        backgroundColor: 'rgba(59, 130, 246, 0.75)',
-                        borderColor: '#2563eb',
+                        backgroundColor: 'rgba(244, 63, 94, 0.75)',
+                        borderColor: '#e11d48',
                         borderWidth: 1,
                         borderRadius: 4,
-                        yAxisID: 'y'
+                        yAxisID: 'y',
+                        stack: 'totalStack',
+                        segmentType: 'NG'
                     },
                     {
                         label: '異常率 (%)',
@@ -2539,8 +2848,9 @@
                 ];
             }
 
-            // Feature: Auto-calculate Y-axis max as max(issueCount) + 30 when not manually overridden
-            const computedYMax = axisCfg.yMax !== undefined ? axisCfg.yMax : calculateAutoTrendYMax(datasets);
+            // Feature: Auto-calculate Y-axis max as max(stackedTotal) + 100 when not manually overridden
+            const computedYMax = axisCfg.yMax !== undefined ? axisCfg.yMax : calculateAutoTrendYMax(datasets, 100);
+            const isSplitMode = mode === 'splitModel' && activeModels.length > 0;
 
             chartInstances.chartWeekly = new Chart(ctx, {
                 type: 'bar',
@@ -2556,12 +2866,16 @@
                         if (activeElements.length > 0) {
                             const index = activeElements[0].index;
                             const datasetIndex = activeElements[0].datasetIndex;
-                            const clickedWeek = labels[index];
-                            if (mode === 'splitModel') {
-                                const targetModel = datasets[datasetIndex].modelName || null;
-                                openWeeklyDefectParetoModal(clickedWeek, targetModel);
-                            } else {
-                                openWeeklyDefectParetoModal(clickedWeek);
+                            const clickedDataset = datasets[datasetIndex];
+                            // Only trigger drill-down when clicking the NG (Issue) segment
+                            if (clickedDataset && clickedDataset.segmentType === 'NG') {
+                                const clickedWeek = labels[index];
+                                if (mode === 'splitModel') {
+                                    const targetModel = clickedDataset.modelName || null;
+                                    openWeeklyDefectParetoModal(clickedWeek, targetModel);
+                                } else {
+                                    openWeeklyDefectParetoModal(clickedWeek);
+                                }
                             }
                         }
                     },
@@ -2569,7 +2883,8 @@
                         y: {
                             type: 'linear',
                             position: 'left',
-                            title: { display: true, text: '異常筆數 (次)', font: { size: 10 } },
+                            stacked: true,
+                            title: { display: true, text: '巡檢筆數 (次)', font: { size: 10 } },
                             min: axisCfg.yMin,
                             max: computedYMax,
                             grid: { color: '#f1f5f9' }
@@ -2583,14 +2898,24 @@
                             grid: { drawOnChartArea: false }
                         },
                         x: {
-                            ticks: { font: { size: 10 } }
+                            stacked: true,
+                            ticks: {
+                                font: { size: 10, weight: isSplitMode ? '600' : 'normal' },
+                                padding: isSplitMode ? 20 : 3
+                            }
                         }
                     },
                     plugins: {
                         legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } },
                         tooltip: {
                             callbacks: {
-                                footer: () => '💡 點擊柱狀圖開啟當週柏拉圖 | 點擊數字標籤調整字體與顏色'
+                                footer: (items) => {
+                                    const ds = items[0]?.dataset;
+                                    if (ds && ds.segmentType === 'NG') {
+                                        return '💡 點擊 NG 區段開啟當週柏拉圖 | 點擊數字標籤調整字體與顏色';
+                                    }
+                                    return '💡 點擊數字標籤調整字體與顏色';
+                                }
                             }
                         }
                     }
