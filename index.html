@@ -333,7 +333,7 @@
                         </h2>
                         <p class="text-xs text-slate-400">💡 點擊長條圖最上方【NG】區段可開啟【當日異常內容 (G欄) 柏拉圖分析】視窗 (點擊數據標籤可調整字體與顏色)</p>
                     </div>
-                    <div class="flex items-center space-x-2">
+                    <div class="flex items-center space-x-2 flex-wrap gap-y-1">
                         <div class="flex items-center space-x-1 text-xs">
                             <span class="text-slate-500 font-medium">趨勢模式:</span>
                             <select id="trendChartMode" class="bg-white border border-slate-300 rounded px-2 py-1 text-xs text-slate-700 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
@@ -341,6 +341,11 @@
                                 <option value="splitModel">各機種獨立趨勢 (多線/多柱對比)</option>
                             </select>
                         </div>
+                        <!-- Line Color Config Button -->
+                        <button onclick="openLineColorModal('chart1')" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 px-2.5 py-1 rounded-md font-medium border border-rose-200 flex items-center space-x-1" title="設定趨勢折線顏色">
+                            <i class="fa-solid fa-palette"></i>
+                            <span>折線顏色</span>
+                        </button>
                         <!-- Font Config Control & Reset Buttons -->
                         <button onclick="toggleFontControl('chart1')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-md font-medium border border-slate-200 flex items-center space-x-1">
                             <i class="fa-solid fa-font"></i>
@@ -400,7 +405,7 @@
                         </h2>
                         <p class="text-xs text-slate-400">💡 點擊長條圖最上方【NG】區段可開啟【當週異常內容 (G欄) 柏拉圖分析】視窗 (點擊數據標籤可調整字體與顏色)</p>
                     </div>
-                    <div class="flex items-center space-x-2">
+                    <div class="flex items-center space-x-2 flex-wrap gap-y-1">
                         <div class="flex items-center space-x-1 text-xs">
                             <span class="text-slate-500 font-medium">趨勢模式:</span>
                             <select id="weeklyTrendChartMode" class="bg-white border border-slate-300 rounded px-2 py-1 text-xs text-slate-700 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
@@ -408,6 +413,10 @@
                                 <option value="splitModel">各機種獨立趨勢 (多線/多柱對比)</option>
                             </select>
                         </div>
+                        <button onclick="openLineColorModal('chartWeekly')" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 px-2.5 py-1 rounded-md font-medium border border-rose-200 flex items-center space-x-1" title="設定趨勢折線顏色">
+                            <i class="fa-solid fa-palette"></i>
+                            <span>折線顏色</span>
+                        </button>
                         <button onclick="toggleFontControl('chartWeekly')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-md font-medium border border-slate-200 flex items-center space-x-1">
                             <i class="fa-solid fa-font"></i>
                             <span>字體標籤</span>
@@ -520,6 +529,10 @@
                         <p class="text-xs text-slate-400">💡 點擊長條圖可開啟【該站點之異常內容 (G欄) 統計與發生趨勢圖】視窗 (點擊數據標籤可調整字體與顏色)</p>
                     </div>
                     <div class="flex items-center space-x-2">
+                        <button onclick="openLineColorModal('chart5')" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 px-2.5 py-1 rounded-md font-medium border border-rose-200 flex items-center space-x-1" title="設定累計百分比折線顏色">
+                            <i class="fa-solid fa-palette"></i>
+                            <span>折線顏色</span>
+                        </button>
                         <button onclick="toggleFontControl('chart5')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-md font-medium border border-slate-200 flex items-center space-x-1">
                             <i class="fa-solid fa-font"></i>
                             <span>字體標籤</span>
@@ -572,7 +585,7 @@
 
             <!-- Chart 4: Defect Content Pareto (Half Width) -->
             <div class="col-span-1 bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col relative">
-                <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center justify-between mb-2 flex-wrap gap-1">
                     <div>
                         <h2 class="text-base font-bold text-slate-800 flex items-center space-x-2">
                             <i class="fa-solid fa-chart-column text-amber-600"></i>
@@ -580,15 +593,19 @@
                         </h2>
                         <p class="text-xs text-slate-400">💡 點擊長條圖可開啟【每日發生趨勢圖】(點擊數據標籤可調整字體與顏色)</p>
                     </div>
-                    <div class="flex items-center space-x-2">
-                        <button onclick="toggleFontControl('chart2')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-md font-medium border border-slate-200 flex items-center space-x-1">
+                    <div class="flex items-center space-x-1.5">
+                        <button onclick="openLineColorModal('chart2')" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 px-2 py-1 rounded-md font-medium border border-rose-200 flex items-center space-x-1" title="設定累計百分比折線顏色">
+                            <i class="fa-solid fa-palette"></i>
+                            <span>折線顏色</span>
+                        </button>
+                        <button onclick="toggleFontControl('chart2')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-1 rounded-md font-medium border border-slate-200 flex items-center space-x-1">
                             <i class="fa-solid fa-font"></i>
                             <span>字體標籤</span>
                         </button>
                         <button onclick="resetFontSettings('chart2')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-600 px-2 py-1 rounded-md font-medium border border-slate-200" title="一鍵恢復標籤字體設定">
                             <i class="fa-solid fa-arrow-rotate-left"></i>
                         </button>
-                        <button onclick="toggleAxisControl('chart2')" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-700 px-2.5 py-1 rounded-md font-medium border border-amber-100 flex items-center space-x-1">
+                        <button onclick="toggleAxisControl('chart2')" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-700 px-2 py-1 rounded-md font-medium border border-amber-100 flex items-center space-x-1">
                             <i class="fa-solid fa-sliders"></i>
                             <span>軸設定</span>
                         </button>
@@ -747,8 +764,12 @@
                         <div id="modalChartHeading" class="text-xs font-bold text-slate-700 flex items-center space-x-2">
                             <span>分析圖表</span>
                         </div>
-                        <div class="flex items-center space-x-2">
+                        <div class="flex items-center space-x-2 flex-wrap gap-y-1">
                             <div id="modalModeSelectorContainer"></div>
+                            <button id="modalLineColorBtn" onclick="openLineColorModal('modalChart')" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 px-2 py-1 rounded-md font-medium border border-rose-200 flex items-center space-x-1" title="設定趨勢折線顏色">
+                                <i class="fa-solid fa-palette"></i>
+                                <span>折線顏色</span>
+                            </button>
                             <button onclick="toggleFontControl('modalChart')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-1 rounded-md font-medium border border-slate-200 flex items-center space-x-1">
                                 <i class="fa-solid fa-font"></i>
                                 <span>字體標籤</span>
@@ -851,20 +872,34 @@
                     </button>
                 </div>
 
-                <div>
-                    <label class="block font-medium text-slate-600 mb-1">字體大小 (FontSize: <span id="fontSizeDisplay">10</span>px)</label>
+                <!-- Option: Apply Font Size independently -->
+                <div class="p-2.5 rounded-lg border border-slate-200 bg-slate-50/60 space-y-1.5">
+                    <label class="flex items-center space-x-2 cursor-pointer font-semibold text-slate-700">
+                        <input type="checkbox" id="applyFontSizeCheck" checked class="rounded text-indigo-600 focus:ring-indigo-500">
+                        <span>套用字體大小 (FontSize: <span id="fontSizeDisplay">10</span>px)</span>
+                    </label>
                     <input type="range" id="fontSizeRange" min="8" max="24" value="10" class="w-full accent-indigo-600 cursor-pointer">
                 </div>
 
-                <div class="flex items-center justify-between">
-                    <label class="font-medium text-slate-600">標籤文字顏色 (Color)</label>
-                    <div class="flex items-center space-x-2">
-                        <input type="color" id="fontColorPicker" value="#334155" class="w-8 h-8 rounded border border-slate-300 cursor-pointer p-0 bg-transparent">
-                        <button onclick="setFontColorPreset('#334155')" class="w-5 h-5 rounded-full bg-slate-700 border border-slate-300" title="深灰色"></button>
-                        <button onclick="setFontColorPreset('#000000')" class="w-5 h-5 rounded-full bg-black border border-slate-300" title="黑色"></button>
-                        <button onclick="setFontColorPreset('#dc2626')" class="w-5 h-5 rounded-full bg-red-600 border border-slate-300" title="紅色"></button>
-                        <button onclick="setFontColorPreset('#4f46e5')" class="w-5 h-5 rounded-full bg-indigo-600 border border-slate-300" title="靛青"></button>
+                <!-- Option: Apply Font Color independently -->
+                <div class="p-2.5 rounded-lg border border-slate-200 bg-slate-50/60 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="flex items-center space-x-2 cursor-pointer font-semibold text-slate-700">
+                            <input type="checkbox" id="applyFontColorCheck" class="rounded text-indigo-600 focus:ring-indigo-500">
+                            <span>套用標籤文字顏色 (覆蓋預設色)</span>
+                        </label>
                     </div>
+                    <div id="fontColorControlsRow" class="flex items-center justify-between pt-1">
+                        <span class="text-[11px] text-slate-500">選擇文字顏色:</span>
+                        <div class="flex items-center space-x-2">
+                            <input type="color" id="fontColorPicker" value="#334155" class="w-8 h-8 rounded border border-slate-300 cursor-pointer p-0 bg-transparent">
+                            <button onclick="setFontColorPreset('#334155')" class="w-5 h-5 rounded-full bg-slate-700 border border-slate-300" title="深灰色"></button>
+                            <button onclick="setFontColorPreset('#000000')" class="w-5 h-5 rounded-full bg-black border border-slate-300" title="黑色"></button>
+                            <button onclick="setFontColorPreset('#dc2626')" class="w-5 h-5 rounded-full bg-red-600 border border-slate-300" title="紅色"></button>
+                            <button onclick="setFontColorPreset('#4f46e5')" class="w-5 h-5 rounded-full bg-indigo-600 border border-slate-300" title="靛青"></button>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-400">💡 若只勾選「套用字體大小」，系統將保留各圖表原本的標籤顏色（例如折線圖標籤跟隨折線顏色）。</p>
                 </div>
             </div>
 
@@ -875,7 +910,7 @@
         </div>
     </div>
 
-    <!-- NEW: Single Label Customization Modal (Individual Label Level) -->
+    <!-- Single Label Customization Modal (Individual Label Level) -->
     <div id="singleLabelModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-sm p-4 text-xs space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-2">
@@ -892,19 +927,28 @@
             </div>
 
             <div class="space-y-3">
-                <div>
-                    <label class="block font-medium text-slate-600 mb-1">字體大小 (FontSize: <span id="singleFontSizeDisplay">10</span>px)</label>
+                <div class="p-2.5 rounded-lg border border-slate-200 bg-slate-50/60 space-y-1.5">
+                    <label class="flex items-center space-x-2 cursor-pointer font-semibold text-slate-700">
+                        <input type="checkbox" id="singleApplyFontSizeCheck" checked class="rounded text-indigo-600 focus:ring-indigo-500">
+                        <span>更改字體大小 (FontSize: <span id="singleFontSizeDisplay">10</span>px)</span>
+                    </label>
                     <input type="range" id="singleFontSizeRange" min="8" max="28" value="10" class="w-full accent-indigo-600 cursor-pointer">
                 </div>
 
-                <div class="flex items-center justify-between">
-                    <label class="font-medium text-slate-600">文字顏色 (Color)</label>
-                    <div class="flex items-center space-x-2">
-                        <input type="color" id="singleFontColorPicker" value="#dc2626" class="w-8 h-8 rounded border border-slate-300 cursor-pointer p-0 bg-transparent">
-                        <button onclick="setSingleFontColorPreset('#334155')" class="w-5 h-5 rounded-full bg-slate-700 border border-slate-300" title="深灰"></button>
-                        <button onclick="setSingleFontColorPreset('#dc2626')" class="w-5 h-5 rounded-full bg-red-600 border border-slate-300" title="紅色"></button>
-                        <button onclick="setSingleFontColorPreset('#2563eb')" class="w-5 h-5 rounded-full bg-blue-600 border border-slate-300" title="藍色"></button>
-                        <button onclick="setSingleFontColorPreset('#16a34a')" class="w-5 h-5 rounded-full bg-green-600 border border-slate-300" title="綠色"></button>
+                <div class="p-2.5 rounded-lg border border-slate-200 bg-slate-50/60 space-y-2">
+                    <label class="flex items-center space-x-2 cursor-pointer font-semibold text-slate-700">
+                        <input type="checkbox" id="singleApplyFontColorCheck" class="rounded text-indigo-600 focus:ring-indigo-500">
+                        <span>更改文字顏色 (覆蓋預設色)</span>
+                    </label>
+                    <div class="flex items-center justify-between pt-1">
+                        <span class="text-[11px] text-slate-500">選擇文字顏色:</span>
+                        <div class="flex items-center space-x-2">
+                            <input type="color" id="singleFontColorPicker" value="#dc2626" class="w-8 h-8 rounded border border-slate-300 cursor-pointer p-0 bg-transparent">
+                            <button onclick="setSingleFontColorPreset('#334155')" class="w-5 h-5 rounded-full bg-slate-700 border border-slate-300" title="深灰"></button>
+                            <button onclick="setSingleFontColorPreset('#dc2626')" class="w-5 h-5 rounded-full bg-red-600 border border-slate-300" title="紅色"></button>
+                            <button onclick="setSingleFontColorPreset('#2563eb')" class="w-5 h-5 rounded-full bg-blue-600 border border-slate-300" title="藍色"></button>
+                            <button onclick="setSingleFontColorPreset('#16a34a')" class="w-5 h-5 rounded-full bg-green-600 border border-slate-300" title="綠色"></button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -912,6 +956,30 @@
             <div class="flex justify-between items-center pt-2 border-t border-slate-100">
                 <button onclick="clearSingleLabelConfig()" class="bg-white border border-slate-300 px-2.5 py-1 rounded text-slate-600 hover:bg-slate-100 font-medium">重置此單一標籤</button>
                 <button onclick="applySingleLabelSettings()" class="bg-indigo-600 text-white px-3 py-1 rounded hover:bg-indigo-500 font-semibold"><i class="fa-solid fa-check mr-1"></i>套用設定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NEW: Line Color Customization Modal -->
+    <div id="lineColorModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-md p-4 text-xs space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                <h4 class="font-bold text-slate-800 flex items-center space-x-1.5">
+                    <i class="fa-solid fa-palette text-rose-600"></i>
+                    <span id="lineColorModalTitle">折線圖趨勢線顏色設定</span>
+                </h4>
+                <button onclick="closeLineColorModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <p class="text-[11px] text-slate-500">您可自訂此圖表中各條折線的顏色（支援全機種彙總趨勢線，以及各機種獨立趨勢的多條折線各自設定）：</p>
+
+            <div id="lineColorListContainer" class="space-y-2.5 max-h-64 overflow-y-auto custom-scrollbar pr-1">
+                <!-- Dynamic line items injected here -->
+            </div>
+
+            <div class="flex justify-between items-center pt-2 border-t border-slate-100">
+                <button onclick="resetLineColors()" class="bg-white border border-slate-300 px-2.5 py-1 rounded text-slate-600 hover:bg-slate-100 font-medium">恢復預設線色</button>
+                <button onclick="saveLineColors()" class="bg-rose-600 text-white px-3 py-1 rounded hover:bg-rose-500 font-semibold"><i class="fa-solid fa-check mr-1"></i>套用並儲存</button>
             </div>
         </div>
     </div>
@@ -927,7 +995,9 @@
 
         // Font Label Settings Global State (Indexed by chart key)
         const FONT_CONFIG_PREFIX = 'ipqc_chart_font_config_';
+        const LINE_COLOR_CONFIG_PREFIX = 'ipqc_chart_line_colors_';
         let currentEditingChartId = null;
+        let currentEditingLineChartId = null;
 
         // Current target single label object being edited
         let currentSingleLabelTarget = null; // { chartKey, datasetIndex, dataIndex, value, label }
@@ -935,9 +1005,13 @@
         function getFontConfig(chartId) {
             try {
                 const saved = localStorage.getItem(FONT_CONFIG_PREFIX + chartId);
-                if (saved) return JSON.parse(saved);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed.customSizeSet === undefined) parsed.customSizeSet = true;
+                    return parsed;
+                }
             } catch (e) {}
-            return { fontSize: 10, color: '#334155', locked: false, customColorSet: false, singleLabels: {} };
+            return { fontSize: 10, color: '#334155', locked: false, customSizeSet: false, customColorSet: false, singleLabels: {} };
         }
 
         function saveFontConfig(chartId, cfg) {
@@ -957,6 +1031,24 @@
             showToast('已成功恢復數據標籤為預設字體與顏色！');
         }
 
+        // Line Color Config Helpers
+        function getLineColorConfig(chartId) {
+            try {
+                const saved = localStorage.getItem(LINE_COLOR_CONFIG_PREFIX + chartId);
+                if (saved) return JSON.parse(saved);
+            } catch (e) {}
+            return {};
+        }
+
+        function saveLineColorConfig(chartId, cfg) {
+            localStorage.setItem(LINE_COLOR_CONFIG_PREFIX + chartId, JSON.stringify(cfg));
+        }
+
+        function getResolvedLineColor(chartId, lineKey, defaultHex) {
+            const cfg = getLineColorConfig(chartId);
+            return cfg[lineKey] || defaultHex;
+        }
+
         // Dynamic Color Generator for Multi-Model Display
         const MODEL_COLORS = [
             { border: '#4f46e5', bg: 'rgba(79, 70, 229, 0.75)' },
@@ -969,8 +1061,15 @@
             { border: '#ea580c', bg: 'rgba(234, 88, 12, 0.75)' }
         ];
 
-        function getModelColor(index) {
-            return MODEL_COLORS[index % MODEL_COLORS.length];
+        function getModelColor(index, chartId = null, modelName = null) {
+            const base = MODEL_COLORS[index % MODEL_COLORS.length];
+            if (chartId && modelName) {
+                const customHex = getLineColorConfig(chartId)[`model_${modelName}`];
+                if (customHex) {
+                    return { border: customHex, bg: customHex };
+                }
+            }
+            return base;
         }
 
         // Active Chart Instances
@@ -1041,6 +1140,8 @@
                 const { ctx, chartArea, scales } = chart;
                 if (!chartArea || !scales.x) return;
 
+                const chartKey = chart.canvas.id === 'trendChart' ? 'chart1' : 'chartWeekly';
+
                 // Collect unique model stacks in display order using their NG bar dataset
                 const modelBars = [];
                 chart.data.datasets.forEach((ds, idx) => {
@@ -1091,7 +1192,7 @@
                         if (x < chartArea.left || x > chartArea.right) return;
 
                         const barWidth = elem.width || 20;
-                        const color = getModelColor(mb.modelIndex);
+                        const color = getModelColor(mb.modelIndex, chartKey, mb.modelName);
 
                         // Draw small color indicator dot + model name centered under each bar
                         ctx.font = 'bold 9.5px Inter, sans-serif';
@@ -1144,7 +1245,6 @@
                 
                 chart._labelHitBoxes = []; // Record hit boxes for interactive clicking
 
-                // Helper function for collision detection & automatic vertical staggering
                 const isSplitModelChart = (chartKey === 'chart1' || chartKey === 'chartWeekly') && 
                     chart.data.datasets.some(ds => ds.isSplitModelPercent);
 
@@ -1156,6 +1256,8 @@
                              boxA.y + boxA.h <= boxB.y || 
                              boxB.y + boxB.h <= boxA.y);
                 };
+
+                const globalSize = (fontCfg.customSizeSet !== false && fontCfg.fontSize) ? fontCfg.fontSize : 10;
 
                 ctx.save();
 
@@ -1169,9 +1271,6 @@
 
                     if (isBar) {
                         const isStackedBar = Boolean(dataset.stack);
-                        // For Daily/Weekly stacked trend charts:
-                        // - NotProduced (gray) and Pass (green) labels always stay centered inside their respective bar segment (never jump to top).
-                        // - NG (red) label stays at the very top of the bar (even when NG is 0).
                         const isNgSegment = dataset.segmentType === 'NG';
                         const isCenteredSegment = isDailyOrWeeklyTrendChart && isStackedBar && !isNgSegment;
 
@@ -1201,9 +1300,11 @@
                             const singleKey = `${datasetIndex}_${index}`;
                             const singleCfg = fontCfg.singleLabels[singleKey];
 
-                            const effectiveFontSize = singleCfg && singleCfg.fontSize ? singleCfg.fontSize : fontCfg.fontSize;
+                            const effectiveFontSize = (singleCfg && singleCfg.fontSize) ? singleCfg.fontSize : globalSize;
                             const defaultBarLabelColor = isCenteredSegment ? '#ffffff' : '#334155';
-                            const effectiveColor = singleCfg && singleCfg.color ? singleCfg.color : (fontCfg.customColorSet ? fontCfg.color : defaultBarLabelColor);
+                            const effectiveColor = (singleCfg && singleCfg.color) 
+                                ? singleCfg.color 
+                                : (fontCfg.customColorSet ? fontCfg.color : defaultBarLabelColor);
 
                             ctx.font = `bold ${effectiveFontSize}px Inter, sans-serif`;
                             ctx.textAlign = 'center';
@@ -1214,12 +1315,10 @@
                             let hitBoxY;
 
                             if (isCenteredSegment) {
-                                // Strictly center inside the gray (NotProduced) or green (Pass) bar segment; never move to the top
                                 ctx.textBaseline = 'middle';
                                 y = (element.y + element.base) / 2;
                                 hitBoxY = y - effectiveFontSize / 2;
                             } else if (isDailyOrWeeklyTrendChart && isNgSegment) {
-                                // Red NG label always sits on top of the bar (or at the stack top when NG is 0)
                                 let topY = element.y;
                                 if (val === 0 && isStackedBar) {
                                     chart.data.datasets.forEach((otherDs, dIdx) => {
@@ -1241,7 +1340,6 @@
                             const textStr = String(val);
                             const textWidth = ctx.measureText(textStr).width;
 
-                            // When in splitModel mode on Daily/Weekly trend charts, prevent top NG labels from overlapping each other
                             if (isSplitModelChart && !isCenteredSegment) {
                                 let candidateBox = {
                                     x: x - textWidth / 2 - 2,
@@ -1266,7 +1364,6 @@
                                 }
                                 ctx.fillText(textStr, x, y);
                                 
-                                // Save Label Hitbox
                                 chart._labelHitBoxes.push({
                                     x: x - textWidth / 2 - 4,
                                     y: hitBoxY,
@@ -1276,7 +1373,8 @@
                                     datasetIndex: datasetIndex,
                                     dataIndex: index,
                                     val: val,
-                                    itemLabel: itemLabel
+                                    itemLabel: itemLabel,
+                                    defaultColor: defaultBarLabelColor
                                 });
                             }
                         });
@@ -1307,8 +1405,11 @@
                         const singleKey = `${datasetIndex}_${index}`;
                         const singleCfg = fontCfg.singleLabels[singleKey];
 
-                        const effectiveFontSize = singleCfg && singleCfg.fontSize ? singleCfg.fontSize : fontCfg.fontSize;
-                        const effectiveColor = singleCfg && singleCfg.color ? singleCfg.color : (fontCfg.customColorSet ? fontCfg.color : (dataset.borderColor || '#4f46e5'));
+                        const defaultLineLabelColor = dataset.borderColor || '#4f46e5';
+                        const effectiveFontSize = (singleCfg && singleCfg.fontSize) ? singleCfg.fontSize : globalSize;
+                        const effectiveColor = (singleCfg && singleCfg.color) 
+                            ? singleCfg.color 
+                            : (fontCfg.customColorSet ? fontCfg.color : defaultLineLabelColor);
 
                         ctx.font = `bold ${effectiveFontSize}px Inter, sans-serif`;
                         ctx.textAlign = 'center';
@@ -1325,7 +1426,6 @@
 
                         let y;
                         if (dataset.isSplitModelPercent) {
-                            // Start just above the data point and stagger up/down if colliding with bar labels or other percentage labels
                             y = element.y - 6;
                             const step = effectiveFontSize + 4;
                             let candidateBox = {
@@ -1338,7 +1438,6 @@
                             if (chart._labelHitBoxes.some(b => checkOverlap(candidateBox, b))) {
                                 let resolved = false;
                                 for (let k = 1; k <= 15; k++) {
-                                    // Try shifting upwards first
                                     const upY = (element.y - 6) - k * step;
                                     const upBox = {
                                         x: x - textWidth / 2 - 2,
@@ -1352,7 +1451,6 @@
                                         break;
                                     }
 
-                                    // Try shifting downwards if upward is blocked or out of top bounds
                                     const downY = (element.y - 6) + k * step;
                                     const downBox = {
                                         x: x - textWidth / 2 - 2,
@@ -1383,7 +1481,6 @@
 
                         ctx.fillText(text, x, y);
 
-                        // Save Label Hitbox
                         chart._labelHitBoxes.push({
                             x: x - textWidth / 2 - 4,
                             y: y - effectiveFontSize,
@@ -1393,7 +1490,8 @@
                             datasetIndex: datasetIndex,
                             dataIndex: index,
                             val: text,
-                            itemLabel: itemLabel
+                            itemLabel: itemLabel,
+                            defaultColor: defaultLineLabelColor
                         });
                     });
                 });
@@ -1415,8 +1513,10 @@
                             const singleKey = `${datasetIndex}_${index}`;
                             const singleCfg = fontCfg.singleLabels[singleKey];
 
-                            const effectiveFontSize = singleCfg && singleCfg.fontSize ? singleCfg.fontSize : fontCfg.fontSize;
-                            const effectiveColor = singleCfg && singleCfg.color ? singleCfg.color : (fontCfg.customColorSet ? fontCfg.color : '#ffffff');
+                            const effectiveFontSize = (singleCfg && singleCfg.fontSize) ? singleCfg.fontSize : globalSize;
+                            const effectiveColor = (singleCfg && singleCfg.color) 
+                                ? singleCfg.color 
+                                : (fontCfg.customColorSet ? fontCfg.color : '#ffffff');
 
                             const pct = ((val / total) * 100).toFixed(1);
                             const { x, y, startAngle, endAngle, innerRadius, outerRadius } = element;
@@ -1449,7 +1549,8 @@
                                 datasetIndex: datasetIndex,
                                 dataIndex: index,
                                 val: labelText,
-                                itemLabel: itemLabel
+                                itemLabel: itemLabel,
+                                defaultColor: '#ffffff'
                             });
                         });
                     });
@@ -1581,20 +1682,170 @@
             });
         }
 
+        // Line Color Customization Modal Logic
+        function openLineColorModal(chartId) {
+            currentEditingLineChartId = chartId;
+            const listContainer = document.getElementById('lineColorListContainer');
+            listContainer.innerHTML = '';
+
+            let chartObj = null;
+            let titleText = '折線圖趨勢線顏色設定';
+
+            if (chartId === 'modalChart') {
+                chartObj = modalChartInstance;
+                titleText = '下鑽圖表 - 折線顏色設定';
+            } else {
+                chartObj = chartInstances[chartId];
+                const titleMap = {
+                    chart1: '一. 每日趨勢圖 - 折線顏色設定',
+                    chartWeekly: '二. 週趨勢圖 - 折線顏色設定',
+                    chart5: '四. 各站點異常柏拉圖 - 折線顏色設定',
+                    chart2: '五. 異常內容柏拉圖 - 折線顏色設定'
+                };
+                titleText = titleMap[chartId] || titleText;
+            }
+
+            document.getElementById('lineColorModalTitle').textContent = titleText;
+
+            const lineItems = [];
+
+            if (chartObj && chartObj.data && Array.isArray(chartObj.data.datasets)) {
+                chartObj.data.datasets.forEach(ds => {
+                    if (ds.type === 'line') {
+                        let lineKey = 'defaultLine';
+                        if (ds.isSplitModelPercent && ds.modelName) {
+                            lineKey = `model_${ds.modelName}`;
+                        }
+                        lineItems.push({
+                            key: lineKey,
+                            label: ds.label || '趨勢折線',
+                            currentColor: ds.borderColor || '#4f46e5'
+                        });
+                    }
+                });
+            }
+
+            // Fallback if chart has not rendered line datasets yet
+            if (lineItems.length === 0) {
+                const defaultMap = {
+                    chart1: '#6366f1',
+                    chartWeekly: '#0284c7',
+                    chart5: '#ec4899',
+                    chart2: '#ef4444',
+                    modalChart: currentModalChartType === 'pareto' ? '#f43f5e' : '#ea580c'
+                };
+                const savedDefault = getResolvedLineColor(chartId, 'defaultLine', defaultMap[chartId] || '#4f46e5');
+                lineItems.push({
+                    key: 'defaultLine',
+                    label: '主要趨勢折線',
+                    currentColor: savedDefault
+                });
+            }
+
+            const presets = ['#4f46e5', '#0284c7', '#059669', '#d97706', '#dc2626', '#ec4899', '#7c3aed', '#0f172a'];
+
+            lineItems.forEach((item, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between p-2.5 rounded-lg border border-slate-200 bg-slate-50/70 gap-2';
+                const inputId = `lineColorInput_${idx}`;
+
+                let presetBtnsHtml = presets.map(hex => `
+                    <button type="button" onclick="document.getElementById('${inputId}').value='${hex}'" class="w-4 h-4 rounded-full border border-slate-300 transition transform hover:scale-110" style="background-color: ${hex};" title="${hex}"></button>
+                `).join('');
+
+                row.innerHTML = `
+                    <div class="font-semibold text-slate-700 truncate max-w-[170px]" title="${item.label}">${item.label}</div>
+                    <div class="flex items-center space-x-1.5">
+                        <div class="flex items-center space-x-1">${presetBtnsHtml}</div>
+                        <input type="color" id="${inputId}" data-line-key="${item.key}" value="${normalizeHexColor(item.currentColor)}" class="line-color-picker w-7 h-7 rounded border border-slate-300 cursor-pointer p-0 bg-transparent">
+                    </div>
+                `;
+                listContainer.appendChild(row);
+            });
+
+            document.getElementById('lineColorModal').classList.remove('hidden');
+        }
+
+        function normalizeHexColor(c) {
+            if (!c || !c.startsWith('#')) return '#4f46e5';
+            if (c.length === 4) {
+                return '#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3];
+            }
+            return c.slice(0, 7);
+        }
+
+        function closeLineColorModal() {
+            document.getElementById('lineColorModal').classList.add('hidden');
+        }
+
+        function saveLineColors() {
+            if (!currentEditingLineChartId) return;
+            const existingCfg = getLineColorConfig(currentEditingLineChartId);
+            const pickers = document.querySelectorAll('#lineColorListContainer .line-color-picker');
+            pickers.forEach(input => {
+                const key = input.getAttribute('data-line-key');
+                if (key) {
+                    existingCfg[key] = input.value;
+                }
+            });
+            saveLineColorConfig(currentEditingLineChartId, existingCfg);
+            closeLineColorModal();
+            refreshTargetChart(currentEditingLineChartId);
+            showToast('折線圖趨勢線顏色已更新並儲存！');
+        }
+
+        function resetLineColors() {
+            if (!currentEditingLineChartId) return;
+            localStorage.removeItem(LINE_COLOR_CONFIG_PREFIX + currentEditingLineChartId);
+            closeLineColorModal();
+            refreshTargetChart(currentEditingLineChartId);
+            showToast('已恢復預設折線顏色！');
+        }
+
+        function refreshTargetChart(chartId) {
+            if (chartId === 'modalChart') {
+                if (currentModalChartType === 'pareto' && window.lastModalParetoContext) {
+                    renderModalParetoChartAndTable(window.lastModalParetoContext.issueRows, window.lastModalParetoContext.headingText);
+                } else if (currentModalChartType === 'trend' && window.lastModalTrendContext) {
+                    renderModalDefectTrendChart(window.lastModalTrendContext.mode, window.lastModalTrendContext.defectContent, window.lastModalTrendContext.defectRows, window.lastModalTrendContext.activeModels);
+                }
+            } else {
+                updateDashboardCharts();
+            }
+        }
+
         // Helper: Font Label Control & Modals
         function setupFontControlModalEvents() {
             const range = document.getElementById('fontSizeRange');
             const display = document.getElementById('fontSizeDisplay');
+            const sizeCheck = document.getElementById('applyFontSizeCheck');
+            const colorCheck = document.getElementById('applyFontColorCheck');
+            const colorPicker = document.getElementById('fontColorPicker');
+
             range.addEventListener('input', (e) => {
                 display.textContent = e.target.value;
+                sizeCheck.checked = true;
+            });
+
+            colorPicker.addEventListener('input', () => {
+                colorCheck.checked = true;
             });
         }
 
         function setupSingleLabelModalEvents() {
             const range = document.getElementById('singleFontSizeRange');
             const display = document.getElementById('singleFontSizeDisplay');
+            const sizeCheck = document.getElementById('singleApplyFontSizeCheck');
+            const colorCheck = document.getElementById('singleApplyFontColorCheck');
+            const colorPicker = document.getElementById('singleFontColorPicker');
+
             range.addEventListener('input', (e) => {
                 display.textContent = e.target.value;
+                sizeCheck.checked = true;
+            });
+
+            colorPicker.addEventListener('input', () => {
+                colorCheck.checked = true;
             });
         }
 
@@ -1606,14 +1857,20 @@
             const singleKey = `${targetInfo.datasetIndex}_${targetInfo.dataIndex}`;
             const existingSingle = fontCfg.singleLabels[singleKey] || {};
 
-            const currentSize = existingSingle.fontSize || fontCfg.fontSize || 10;
-            const currentColor = existingSingle.color || fontCfg.color || '#dc2626';
+            const hasSingleSize = existingSingle.fontSize !== undefined && existingSingle.fontSize !== null;
+            const hasSingleColor = existingSingle.color !== undefined && existingSingle.color !== null;
+
+            const currentSize = hasSingleSize ? existingSingle.fontSize : (fontCfg.fontSize || 10);
+            const currentColor = hasSingleColor ? existingSingle.color : (fontCfg.customColorSet ? fontCfg.color : (targetInfo.defaultColor || '#dc2626'));
 
             document.getElementById('singleLabelValDisplay').textContent = targetInfo.val;
             document.getElementById('singleLabelKeyDisplay').textContent = targetInfo.itemLabel || '未指定';
             document.getElementById('singleFontSizeRange').value = currentSize;
             document.getElementById('singleFontSizeDisplay').textContent = currentSize;
-            document.getElementById('singleFontColorPicker').value = currentColor;
+            document.getElementById('singleFontColorPicker').value = normalizeHexColor(currentColor);
+
+            document.getElementById('singleApplyFontSizeCheck').checked = hasSingleSize || !hasSingleColor;
+            document.getElementById('singleApplyFontColorCheck').checked = hasSingleColor;
 
             document.getElementById('singleLabelModal').classList.remove('hidden');
         }
@@ -1624,6 +1881,7 @@
 
         function setSingleFontColorPreset(hex) {
             document.getElementById('singleFontColorPicker').value = hex;
+            document.getElementById('singleApplyFontColorCheck').checked = true;
         }
 
         function applySingleLabelSettings() {
@@ -1634,13 +1892,19 @@
             if (!fontCfg.singleLabels) fontCfg.singleLabels = {};
 
             const singleKey = `${datasetIndex}_${dataIndex}`;
+            const applySize = document.getElementById('singleApplyFontSizeCheck').checked;
+            const applyColor = document.getElementById('singleApplyFontColorCheck').checked;
             const newSize = parseInt(document.getElementById('singleFontSizeRange').value, 10);
             const newColor = document.getElementById('singleFontColorPicker').value;
 
-            fontCfg.singleLabels[singleKey] = {
-                fontSize: newSize,
-                color: newColor
-            };
+            if (!applySize && !applyColor) {
+                delete fontCfg.singleLabels[singleKey];
+            } else {
+                fontCfg.singleLabels[singleKey] = {
+                    fontSize: applySize ? newSize : null,
+                    color: applyColor ? newColor : null
+                };
+            }
 
             saveFontConfig(chartKey, fontCfg);
             closeSingleLabelModal();
@@ -1653,7 +1917,7 @@
                     renderModalDefectTrendChart(window.lastModalTrendContext.mode, window.lastModalTrendContext.defectContent, window.lastModalTrendContext.defectRows, window.lastModalTrendContext.activeModels);
                 }
             }
-            showToast('單一數據標籤樣式已更動！');
+            showToast('單一數據標籤樣式已更新！');
         }
 
         function clearSingleLabelConfig() {
@@ -1685,7 +1949,9 @@
 
             document.getElementById('fontSizeRange').value = cfg.fontSize || 10;
             document.getElementById('fontSizeDisplay').textContent = cfg.fontSize || 10;
-            document.getElementById('fontColorPicker').value = cfg.color || '#334155';
+            document.getElementById('fontColorPicker').value = normalizeHexColor(cfg.color || '#334155');
+            document.getElementById('applyFontSizeCheck').checked = cfg.customSizeSet !== false;
+            document.getElementById('applyFontColorCheck').checked = Boolean(cfg.customColorSet);
 
             updateFontLockUI(cfg.locked);
             document.getElementById('fontControlModal').classList.remove('hidden');
@@ -1706,12 +1972,16 @@
                 text.textContent = '已鎖定 (無法調整)';
                 document.getElementById('fontSizeRange').disabled = true;
                 document.getElementById('fontColorPicker').disabled = true;
+                document.getElementById('applyFontSizeCheck').disabled = true;
+                document.getElementById('applyFontColorCheck').disabled = true;
             } else {
                 btn.className = 'px-2.5 py-1 rounded text-xs font-bold transition flex items-center space-x-1 bg-emerald-100 text-emerald-800 border border-emerald-300';
                 icon.className = 'fa-solid fa-lock-open';
                 text.textContent = '可調整 (未鎖定)';
                 document.getElementById('fontSizeRange').disabled = false;
                 document.getElementById('fontColorPicker').disabled = false;
+                document.getElementById('applyFontSizeCheck').disabled = false;
+                document.getElementById('applyFontColorCheck').disabled = false;
             }
         }
 
@@ -1730,6 +2000,7 @@
                 return;
             }
             document.getElementById('fontColorPicker').value = colorHex;
+            document.getElementById('applyFontColorCheck').checked = true;
         }
 
         function applyFontSettings() {
@@ -1737,9 +2008,24 @@
             const cfg = getFontConfig(currentEditingChartId);
 
             if (!cfg.locked) {
-                cfg.fontSize = parseInt(document.getElementById('fontSizeRange').value, 10);
-                cfg.color = document.getElementById('fontColorPicker').value;
-                cfg.customColorSet = true;
+                const applySize = document.getElementById('applyFontSizeCheck').checked;
+                const applyColor = document.getElementById('applyFontColorCheck').checked;
+
+                if (applySize) {
+                    cfg.fontSize = parseInt(document.getElementById('fontSizeRange').value, 10);
+                    cfg.customSizeSet = true;
+                } else {
+                    cfg.fontSize = 10;
+                    cfg.customSizeSet = false;
+                }
+
+                if (applyColor) {
+                    cfg.color = document.getElementById('fontColorPicker').value;
+                    cfg.customColorSet = true;
+                } else {
+                    cfg.customColorSet = false;
+                }
+
                 saveFontConfig(currentEditingChartId, cfg);
             }
 
@@ -1775,13 +2061,13 @@
                     if (fontCfg.locked) {
                         showToast('此圖表標籤已被鎖定，解除鎖定後即可調整字體與顏色！');
                     } else {
-                        // Trigger Single Label Modal
                         openSingleLabelModal({
                             chartKey: chartKey,
                             datasetIndex: box.datasetIndex,
                             dataIndex: box.dataIndex,
                             val: box.val,
-                            itemLabel: box.itemLabel
+                            itemLabel: box.itemLabel,
+                            defaultColor: box.defaultColor
                         });
                     }
                     return true;
@@ -2460,7 +2746,7 @@
 
             if (mode === 'splitModel' && activeModels.length > 0) {
                 activeModels.forEach((m, idx) => {
-                    const color = getModelColor(idx);
+                    const color = getModelColor(idx, 'chart1', m);
                     const stackGroup = `stack_${m}`;
                     const mNotProduced = labels.map(d => (datesMap[d].models[m] ? datesMap[d].models[m].notProduced : 0));
                     const mPass = labels.map(d => (datesMap[d].models[m] ? datesMap[d].models[m].pass : 0));
@@ -2500,7 +2786,7 @@
                         modelIndex: idx
                     });
 
-                    // Top segment: NG (Issue - Red) - Only this segment allows click drill-down
+                    // Top segment: NG (Issue - Red)
                     datasets.push({
                         label: `${m} - NG次數`,
                         data: mIssues,
@@ -2539,6 +2825,7 @@
                     const insp = datesMap[d].pass + datesMap[d].issue;
                     return insp > 0 ? parseFloat(((datesMap[d].issue / insp) * 100).toFixed(1)) : 0;
                 });
+                const lineColor = getResolvedLineColor('chart1', 'defaultLine', '#6366f1');
 
                 datasets = [
                     {
@@ -2576,10 +2863,10 @@
                         label: '異常率 (%)',
                         data: issueRates,
                         type: 'line',
-                        borderColor: '#6366f1',
-                        backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                        borderColor: lineColor,
+                        backgroundColor: lineColor,
                         borderWidth: 2,
-                        pointBackgroundColor: '#4f46e5',
+                        pointBackgroundColor: lineColor,
                         tension: 0.2,
                         yAxisID: 'y1',
                         isPercentage: true
@@ -2587,7 +2874,6 @@
                 ];
             }
 
-            // Feature: Auto-calculate Y-axis max as max(stackedTotal) + 100 when not manually overridden
             const computedYMax = axisCfg.yMax !== undefined ? axisCfg.yMax : calculateAutoTrendYMax(datasets, 100);
             const isSplitMode = mode === 'splitModel' && activeModels.length > 0;
 
@@ -2606,7 +2892,6 @@
                             const index = activeElements[0].index;
                             const datasetIndex = activeElements[0].datasetIndex;
                             const clickedDataset = datasets[datasetIndex];
-                            // Only trigger drill-down when clicking the NG (Issue) segment
                             if (clickedDataset && clickedDataset.segmentType === 'NG') {
                                 const clickedDate = labels[index];
                                 if (mode === 'splitModel') {
@@ -2721,7 +3006,7 @@
 
             if (mode === 'splitModel' && activeModels.length > 0) {
                 activeModels.forEach((m, idx) => {
-                    const color = getModelColor(idx);
+                    const color = getModelColor(idx, 'chartWeekly', m);
                     const stackGroup = `stack_${m}`;
                     const mNotProduced = labels.map(w => (weeksMap[w].models[m] ? weeksMap[w].models[m].notProduced : 0));
                     const mPass = labels.map(w => (weeksMap[w].models[m] ? weeksMap[w].models[m].pass : 0));
@@ -2761,7 +3046,7 @@
                         modelIndex: idx
                     });
 
-                    // Top segment: NG (Issue - Red) - Only this segment allows click drill-down
+                    // Top segment: NG (Issue - Red)
                     datasets.push({
                         label: `${m} - NG次數`,
                         data: mIssues,
@@ -2800,6 +3085,7 @@
                     const insp = weeksMap[w].pass + weeksMap[w].issue;
                     return insp > 0 ? parseFloat(((weeksMap[w].issue / insp) * 100).toFixed(1)) : 0;
                 });
+                const lineColor = getResolvedLineColor('chartWeekly', 'defaultLine', '#0284c7');
 
                 datasets = [
                     {
@@ -2837,10 +3123,10 @@
                         label: '異常率 (%)',
                         data: issueRates,
                         type: 'line',
-                        borderColor: '#0284c7',
-                        backgroundColor: 'rgba(2, 132, 199, 0.1)',
+                        borderColor: lineColor,
+                        backgroundColor: lineColor,
                         borderWidth: 2,
-                        pointBackgroundColor: '#0369a1',
+                        pointBackgroundColor: lineColor,
                         tension: 0.2,
                         yAxisID: 'y1',
                         isPercentage: true
@@ -2848,7 +3134,6 @@
                 ];
             }
 
-            // Feature: Auto-calculate Y-axis max as max(stackedTotal) + 100 when not manually overridden
             const computedYMax = axisCfg.yMax !== undefined ? axisCfg.yMax : calculateAutoTrendYMax(datasets, 100);
             const isSplitMode = mode === 'splitModel' && activeModels.length > 0;
 
@@ -2867,7 +3152,6 @@
                             const index = activeElements[0].index;
                             const datasetIndex = activeElements[0].datasetIndex;
                             const clickedDataset = datasets[datasetIndex];
-                            // Only trigger drill-down when clicking the NG (Issue) segment
                             if (clickedDataset && clickedDataset.segmentType === 'NG') {
                                 const clickedWeek = labels[index];
                                 if (mode === 'splitModel') {
@@ -2945,6 +3229,7 @@
             });
 
             const axisCfg = getSavedAxisSettings('chart2');
+            const lineColor = getResolvedLineColor('chart2', 'defaultLine', '#ef4444');
 
             const datasets = [
                 {
@@ -2960,17 +3245,16 @@
                     label: '累計百分比 (%)',
                     data: cumPercentages.length > 0 ? cumPercentages : [0],
                     type: 'line',
-                    borderColor: '#ef4444',
-                    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                    borderColor: lineColor,
+                    backgroundColor: lineColor,
                     borderWidth: 2,
-                    pointBackgroundColor: '#dc2626',
+                    pointBackgroundColor: lineColor,
                     tension: 0.2,
                     yAxisID: 'y1',
                     isPercentage: true
                 }
             ];
 
-            // Feature: Auto-calculate Y-axis max as max(issueCount) + 30 when not manually overridden
             const computedYMax = axisCfg.yMax !== undefined ? axisCfg.yMax : calculateAutoTrendYMax(datasets);
 
             chartInstances.chart2 = new Chart(ctx, {
@@ -3059,7 +3343,6 @@
                 { label: '待巡檢 (Pending)', data: pendingData, backgroundColor: RESULT_COLORS['Pending'].bg, borderRadius: 4 }
             ];
 
-            // Feature: Auto-calculate Y-axis max as max(count) + 30 when not manually overridden
             const computedYMax = axisCfg.yMax !== undefined ? axisCfg.yMax : calculateAutoTrendYMax(datasets);
 
             chartInstances.chart3 = new Chart(ctx, {
@@ -3162,6 +3445,7 @@
             });
 
             const axisCfg = getSavedAxisSettings('chart5');
+            const lineColor = getResolvedLineColor('chart5', 'defaultLine', '#ec4899');
 
             const datasets = [
                 {
@@ -3177,17 +3461,16 @@
                     label: '累計百分比 (%)',
                     data: cumPercentages.length > 0 ? cumPercentages : [0],
                     type: 'line',
-                    borderColor: '#ec4899',
-                    backgroundColor: 'rgba(236, 72, 153, 0.1)',
+                    borderColor: lineColor,
+                    backgroundColor: lineColor,
                     borderWidth: 2,
-                    pointBackgroundColor: '#db2777',
+                    pointBackgroundColor: lineColor,
                     tension: 0.2,
                     yAxisID: 'y1',
                     isPercentage: true
                 }
             ];
 
-            // Feature: Auto-calculate Y-axis max as max(issueCount) + 30 when not manually overridden
             const computedYMax = axisCfg.yMax !== undefined ? axisCfg.yMax : calculateAutoTrendYMax(datasets);
 
             chartInstances.chart5 = new Chart(ctx, {
@@ -3405,6 +3688,11 @@
             currentModalChartType = 'trend';
             window.lastModalTrendContext = { mode, defectContent, defectRows, activeModels };
 
+            const lineColorBtn = document.getElementById('modalLineColorBtn');
+            if (lineColorBtn) {
+                lineColorBtn.classList.toggle('hidden', mode === 'splitModel');
+            }
+
             const ctx = document.getElementById('modalChartCanvas').getContext('2d');
             if (modalChartInstance) modalChartInstance.destroy();
 
@@ -3472,6 +3760,7 @@
                 });
             } else {
                 const totalCounts = labels.map(d => datesMap[d].total);
+                const lineColor = getResolvedLineColor('modalChart', 'defaultLine', '#ea580c');
                 datasets = [
                     {
                         label: `【${defectContent}】異常次數`,
@@ -3485,16 +3774,15 @@
                         label: '趨勢折線',
                         data: totalCounts,
                         type: 'line',
-                        borderColor: '#ea580c',
-                        backgroundColor: 'rgba(234, 88, 12, 0.1)',
+                        borderColor: lineColor,
+                        backgroundColor: lineColor,
                         borderWidth: 2,
-                        pointBackgroundColor: '#c2410c',
+                        pointBackgroundColor: lineColor,
                         tension: 0.2
                     }
                 ];
             }
 
-            // Feature: Auto-calculate Y-axis max as max(issueCount) + 30 when not manually overridden
             const computedYMax = axisCfg.yMax !== undefined ? axisCfg.yMax : calculateAutoTrendYMax(datasets);
 
             document.getElementById('modalChartHeading').innerHTML = `<span>【${defectContent}】每日發生趨勢圖</span>`;
@@ -3541,6 +3829,9 @@
             currentModalChartType = 'pareto';
             window.lastModalParetoContext = { issueRows, headingText: chartHeadingText };
 
+            const lineColorBtn = document.getElementById('modalLineColorBtn');
+            if (lineColorBtn) lineColorBtn.classList.remove('hidden');
+
             const ctx = document.getElementById('modalChartCanvas').getContext('2d');
             if (modalChartInstance) modalChartInstance.destroy();
 
@@ -3565,6 +3856,8 @@
             document.getElementById('modalModeSelectorContainer').innerHTML = '';
             document.getElementById('modalChartHeading').innerHTML = `<span>${chartHeadingText}</span>`;
 
+            const lineColor = getResolvedLineColor('modalChart', 'defaultLine', '#f43f5e');
+
             const datasets = [
                 {
                     label: '異常次數',
@@ -3579,17 +3872,16 @@
                     label: '累計百分比 (%)',
                     data: cumPercentages.length > 0 ? cumPercentages : [0],
                     type: 'line',
-                    borderColor: '#f43f5e',
-                    backgroundColor: 'rgba(244, 63, 94, 0.1)',
+                    borderColor: lineColor,
+                    backgroundColor: lineColor,
                     borderWidth: 2,
-                    pointBackgroundColor: '#e11d48',
+                    pointBackgroundColor: lineColor,
                     tension: 0.2,
                     yAxisID: 'y1',
                     isPercentage: true
                 }
             ];
 
-            // Feature: Auto-calculate Y-axis max as max(issueCount) + 30 when not manually overridden
             const computedYMax = axisCfg.yMax !== undefined ? axisCfg.yMax : calculateAutoTrendYMax(datasets);
 
             modalChartInstance = new Chart(ctx, {
